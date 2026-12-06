@@ -102,64 +102,51 @@
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    /* Revista con hoja física articulada */
-    .mag-scene {
-      perspective: 2600px;
+    /* Flipbook Estilo Publuu */
+    .publuu-canvas-bg {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(200, 155, 84, 0.08), transparent 60%),
+        linear-gradient(180deg, #10202b 0%, #09131a 100%);
     }
-    .mag-book-shadow {
-      box-shadow:
-        0 30px 80px rgba(0, 0, 0, 0.82),
-        0 8px 24px rgba(0, 0, 0, 0.55);
+    .publuu-stage {
+      perspective: 2400px;
     }
-    .mag-spine-crease {
-      background: linear-gradient(
-        90deg,
-        rgba(0, 0, 0, 0.03) 0%,
-        rgba(0, 0, 0, 0.42) 46%,
-        rgba(255, 255, 255, 0.35) 50%,
-        rgba(0, 0, 0, 0.42) 54%,
-        rgba(0, 0, 0, 0.03) 100%
-      );
-    }
-    .mag-flap {
+    .publuu-spread {
       transform-style: preserve-3d;
-      transition: transform 0.68s cubic-bezier(0.25, 0.85, 0.25, 1);
-      will-change: transform;
+      transition: transform 0.52s cubic-bezier(0.2, 0.85, 0.25, 1), opacity 0.32s ease;
     }
-    .mag-flap-face {
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
+    .publuu-spread.flip-forward {
+      transform: rotateY(-18deg) translateX(-18px) scale(0.985);
+      opacity: 0.22;
     }
-    .mag-flap-back {
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      transform: rotateY(180deg);
+    .publuu-spread.flip-backward {
+      transform: rotateY(18deg) translateX(18px) scale(0.985);
+      opacity: 0.22;
+    }
+    .publuu-book-shadow {
+      box-shadow:
+        0 28px 75px rgba(0, 0, 0, 0.78),
+        0 6px 20px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+    .publuu-spine {
       background: linear-gradient(
         90deg,
-        rgba(218, 210, 196, 0.96) 0%,
-        rgba(244, 239, 230, 0.98) 28%,
-        rgba(250, 247, 242, 1) 100%
+        rgba(0, 0, 0, 0.02) 0%,
+        rgba(0, 0, 0, 0.38) 45%,
+        rgba(255, 255, 255, 0.28) 50%,
+        rgba(0, 0, 0, 0.38) 55%,
+        rgba(0, 0, 0, 0.02) 100%
       );
     }
-    .mag-page-curl-hint::after {
-      content: '';
-      position: absolute;
-      right: 0;
-      bottom: 0;
-      width: 44px;
-      height: 44px;
-      background: linear-gradient(
-        135deg,
-        transparent 56%,
-        rgba(17, 38, 51, 0.14) 76%,
-        rgba(200, 155, 84, 0.42) 100%
-      );
-      pointer-events: none;
-      transition: width 0.25s ease, height 0.25s ease;
+    .publuu-page-edge-left {
+      box-shadow: inset 8px 0 14px -8px rgba(0, 0, 0, 0.28);
     }
-    .mag-page-curl-hint:hover::after {
-      width: 62px;
-      height: 62px;
+    .publuu-page-edge-right {
+      box-shadow: inset -8px 0 14px -8px rgba(0, 0, 0, 0.28);
+    }
+    .publuu-corner-curl {
+      background: linear-gradient(135deg, transparent 55%, rgba(17, 38, 51, 0.14) 82%, rgba(200, 155, 84, 0.38) 100%);
     }
   </style>
 </head>
@@ -264,7 +251,7 @@
             <span class="text-xs text-crema/85 font-medium">Jugadores en mesa</span>
           </div>
           <div>
-            <span class="font-serif text-2xl sm:text-3xl font-bold text-dorado block drop-shadow-xs">3 a +18</span>
+            <span class="font-serif text-2xl sm:text-3xl font-bold text-dorado block drop-shadow-xs">3 a 99</span>
             <span class="text-xs text-crema/85 font-medium">Años de edad</span>
           </div>
         </div>
@@ -542,25 +529,28 @@
     </div>
   </div>
 
-  <!-- MODAL FLIPBOOK CON GIRO FÍSICO DE HOJA -->
+  <!-- MODAL FLIPBOOK ESTILO PUBLUU -->
   <div id="publuu-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-0 sm:p-4 bg-black/85 backdrop-blur-md" onclick="closePubluuModal(event)">
-    <div id="publuu-shell" class="modal-enter bg-[#0c1a24] text-crema w-full h-full sm:h-[94vh] sm:max-w-6xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl border border-white/10" onclick="event.stopPropagation()">
+    <div id="publuu-shell" class="modal-enter publuu-canvas-bg text-crema w-full h-full sm:h-[94vh] sm:max-w-6xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl border border-white/10" onclick="event.stopPropagation()">
       
-      <div class="px-4 sm:px-6 py-3 bg-black/50 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
+      <!-- Barra superior estilo Publuu -->
+      <div class="px-4 sm:px-6 py-3 bg-black/45 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-3 min-w-0">
           <span class="px-2.5 py-1 rounded-md bg-dorado/20 border border-dorado/40 text-dorado text-[10px] font-bold uppercase tracking-widest shrink-0">
-            Revista
+            Flipbook
           </span>
           <h3 id="publuu-title" class="font-serif text-base sm:text-xl font-bold text-crema truncate"></h3>
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Zoom -->
           <div class="hidden sm:flex items-center bg-white/10 rounded-xl border border-white/10 p-0.5">
             <button onclick="changePubluuZoom(-0.2)" title="Alejar" class="w-8 h-8 rounded-lg hover:bg-white/15 flex items-center justify-center text-sm font-bold cursor-pointer">−</button>
             <button id="publuu-zoom-label" onclick="resetPubluuZoom()" title="Restablecer zoom" class="px-2 h-8 rounded-lg hover:bg-white/15 text-xs font-semibold cursor-pointer">100%</button>
             <button onclick="changePubluuZoom(0.2)" title="Acercar" class="w-8 h-8 rounded-lg hover:bg-white/15 flex items-center justify-center text-sm font-bold cursor-pointer">+</button>
           </div>
 
+          <!-- Pantalla completa -->
           <button onclick="togglePubluuFullscreen()" title="Pantalla completa"
                   class="hidden md:flex w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 items-center justify-center text-crema border border-white/10 transition-colors cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -568,13 +558,15 @@
             </svg>
           </button>
 
+          <!-- Descargar -->
           <a id="publuu-download-link" href="#" download
              class="hidden sm:inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-crema border border-white/10 transition-colors">
             <span>PDF</span>
             <span>↓</span>
           </a>
 
-          <button onclick="closePubluuModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-terracota text-crema flex items-center justify-center border border-white/10 transition-colors cursor-pointer" aria-label="Cerrar revista">
+          <!-- Cerrar -->
+          <button onclick="closePubluuModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-terracota text-crema flex items-center justify-center border border-white/10 transition-colors cursor-pointer" aria-label="Cerrar flipbook">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -582,12 +574,12 @@
         </div>
       </div>
 
-      <!-- Escenario del libro / revista con hojas que giran -->
-      <div id="publuu-viewport" class="mag-scene flex-1 relative flex items-center justify-center p-3 sm:p-6 overflow-auto select-none">
+      <!-- Escenario central de lectura -->
+      <div id="publuu-viewport" class="publuu-stage flex-1 relative flex items-center justify-center p-3 sm:p-6 overflow-auto select-none">
         
         <div id="publuu-loading" class="text-center space-y-3">
           <div class="w-10 h-10 border-4 border-dorado/30 border-t-dorado rounded-full animate-spin mx-auto"></div>
-          <p class="text-sm text-crema/80 font-medium">Cargando páginas de la revista...</p>
+          <p class="text-sm text-crema/80 font-medium">Cargando reglamento interactivo...</p>
         </div>
 
         <div id="publuu-fallback" class="hidden max-w-md text-center bg-petroleoClaro/70 border border-white/15 rounded-2xl p-6 space-y-4">
@@ -596,24 +588,26 @@
           <div id="publuu-fallback-actions" class="flex flex-wrap items-center justify-center gap-3 pt-1"></div>
         </div>
 
-        <button id="publuu-side-prev" onclick="publuuPrev()" aria-label="Hoja anterior"
-                class="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-black/60 hover:bg-dorado text-white hover:text-petroleo border border-white/15 backdrop-blur-sm items-center justify-center transition-all disabled:opacity-20 disabled:pointer-events-none cursor-pointer">
+        <!-- Botones flotantes laterales en escritorio -->
+        <button id="publuu-side-prev" onclick="publuuPrev()" aria-label="Página anterior"
+                class="hidden md:flex fixed md:absolute left-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-black/55 hover:bg-dorado text-white hover:text-petroleo border border-white/15 backdrop-blur-sm items-center justify-center transition-all disabled:opacity-20 disabled:pointer-events-none cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
           </svg>
         </button>
 
-        <button id="publuu-side-next" onclick="publuuNext()" aria-label="Hoja siguiente"
-                class="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-black/60 hover:bg-dorado text-white hover:text-petroleo border border-white/15 backdrop-blur-sm items-center justify-center transition-all disabled:opacity-20 disabled:pointer-events-none cursor-pointer">
+        <button id="publuu-side-next" onclick="publuuNext()" aria-label="Página siguiente"
+                class="hidden md:flex fixed md:absolute right-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-black/55 hover:bg-dorado text-white hover:text-petroleo border border-white/15 backdrop-blur-sm items-center justify-center transition-all disabled:opacity-20 disabled:pointer-events-none cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
           </svg>
         </button>
 
-        <div id="publuu-spread" class="hidden items-center justify-center origin-center"></div>
+        <!-- Contenedor del pliego / portada / página móvil -->
+        <div id="publuu-spread" class="publuu-spread hidden items-center justify-center origin-center"></div>
       </div>
 
-      <!-- Miniaturas + Controles inferiores -->
+      <!-- Tira de miniaturas + barra de navegación inferior estilo Publuu -->
       <div class="bg-black/55 border-t border-white/10 shrink-0">
         <div id="publuu-thumbnails" class="hidden sm:flex items-center justify-start sm:justify-center gap-2 px-4 py-2 overflow-x-auto no-scrollbar border-b border-white/5"></div>
 
@@ -998,15 +992,14 @@
     let selectedCategory = 'Todos';
     let cart = JSON.parse(localStorage.getItem('ludaria_selection') || '[]');
 
-    // Estado de la Revista con giro físico de hoja
+    // Estado Flipbook estilo Publuu
     let publuuPdfDoc = null;
     let publuuTotalPages = 0;
     let publuuSpreadIndex = 0;
     let publuuZoom = 1;
-    let isAnimatingTurn = false;
-    let pointerStartX = null;
+    let isPubluuFlipping = false;
+    let dragStartX = null;
     const desktopMedia = window.matchMedia('(min-width: 768px)');
-    const renderedCanvasCache = new Map();
 
     function isDesktopView() {
       return desktopMedia.matches;
@@ -1303,14 +1296,12 @@
       document.body.style.overflow = '';
     }
 
-    // REVISTA CON GIRO FÍSICO DE HOJA
+    // FLIPBOOK ESTILO PUBLUU
     async function openRulebookModal(gameId) {
       const game = GAMES.find(g => g.id === gameId);
       if (!game) return;
 
       pauseSlider();
-      renderedCanvasCache.clear();
-
       const modal = document.getElementById('publuu-modal');
       const titleEl = document.getElementById('publuu-title');
       const downloadLink = document.getElementById('publuu-download-link');
@@ -1365,12 +1356,12 @@
         spreadEl.classList.remove('hidden');
         spreadEl.classList.add('flex');
 
-        await renderStaticSpread(publuuSpreadIndex);
+        await renderPubluuSpread(null);
         buildPubluuThumbnails();
       } catch (err) {
         console.error(err);
         loadingEl.classList.add('hidden');
-        fallbackTitle.textContent = 'No se pudo cargar el PDF en la revista';
+        fallbackTitle.textContent = 'No se pudo cargar el PDF en el flipbook';
         fallbackMsg.textContent = `Verificá que exista "${game.rulebookPdf}" y que el sitio esté servido por un servidor local o hosting (en file:// algunos navegadores bloquean la lectura de PDFs).`;
         fallbackActions.innerHTML = `
           <a href="${encodeURI(game.rulebookPdf)}" target="_blank" rel="noopener"
@@ -1385,102 +1376,96 @@
       }
     }
 
-    function getPageMaxHeight() {
-      return Math.max(window.innerHeight * 0.68, 320);
-    }
-
-    async function getRenderedPageDataUrl(pageNum, maxHeightPx) {
-      const key = `${pageNum}_${Math.round(maxHeightPx)}_${publuuZoom}`;
-      if (renderedCanvasCache.has(key)) {
-        return renderedCanvasCache.get(key);
-      }
-
+    async function renderPageCanvas(pageNum, maxHeightPx) {
       const page = await publuuPdfDoc.getPage(pageNum);
       const baseViewport = page.getViewport({ scale: 1 });
-      const aspectRatio = baseViewport.width / baseViewport.height;
-      const scale = Math.min(Math.max((maxHeightPx * publuuZoom) / baseViewport.height, 0.5), 2.3);
+      const scale = Math.min(Math.max((maxHeightPx * publuuZoom) / baseViewport.height, 0.5), 2.4);
       const viewport = page.getViewport({ scale });
 
       const canvas = document.createElement('canvas');
       canvas.width = Math.floor(viewport.width);
       canvas.height = Math.floor(viewport.height);
+      canvas.className = 'block max-w-full max-h-[calc(94vh-215px)] w-auto h-auto object-contain bg-white';
+
       const ctx = canvas.getContext('2d');
       await page.render({ canvasContext: ctx, viewport }).promise;
-
-      const data = {
-        src: canvas.toDataURL('image/jpeg', 0.92),
-        aspectRatio,
-        heightPx: Math.min(maxHeightPx * publuuZoom, window.innerHeight * 0.72),
-      };
-      data.widthPx = Math.round(data.heightPx * aspectRatio);
-
-      renderedCanvasCache.set(key, data);
-      return data;
+      return canvas;
     }
 
-    function createPageImg(pageData, extraClass = '') {
-      const img = document.createElement('img');
-      img.src = pageData.src;
-      img.alt = 'Página del reglamento';
-      img.draggable = false;
-      img.style.width = `${pageData.widthPx}px`;
-      img.style.height = `${pageData.heightPx}px`;
-      img.className = `block object-contain bg-white select-none ${extraClass}`;
-      return img;
+    function attachInteractiveCorners(wrapper, side) {
+      if (side === 'right') {
+        const curl = document.createElement('button');
+        curl.type = 'button';
+        curl.title = 'Siguiente página';
+        curl.onclick = (e) => { e.stopPropagation(); publuuNext(); };
+        curl.className = 'publuu-corner-curl opacity-0 hover:opacity-100 transition-opacity absolute bottom-0 right-0 w-12 h-12 cursor-pointer z-20';
+        wrapper.appendChild(curl);
+      } else if (side === 'left') {
+        const curl = document.createElement('button');
+        curl.type = 'button';
+        curl.title = 'Página anterior';
+        curl.onclick = (e) => { e.stopPropagation(); publuuPrev(); };
+        curl.className = 'opacity-0 hover:opacity-100 transition-opacity absolute bottom-0 left-0 w-12 h-12 bg-gradient-to-tr from-dorado/30 via-black/10 to-transparent cursor-pointer z-20';
+        wrapper.appendChild(curl);
+      }
     }
 
-    async function renderStaticSpread(spreadIdx) {
+    async function renderPubluuSpread(direction) {
+      if (!publuuPdfDoc || isPubluuFlipping) return;
+      isPubluuFlipping = true;
+
       const spreadEl = document.getElementById('publuu-spread');
-      const maxH = getPageMaxHeight();
+      const desktop = isDesktopView();
+      const maxHeight = Math.max(window.innerHeight * 0.72, 340);
+
+      if (direction === 'next') spreadEl.classList.add('flip-forward');
+      if (direction === 'prev') spreadEl.classList.add('flip-backward');
+
+      await new Promise(r => setTimeout(r, direction ? 160 : 0));
       spreadEl.innerHTML = '';
 
-      if (!isDesktopView()) {
-        const pData = await getRenderedPageDataUrl(spreadIdx + 1, maxH);
-        const mobileSheet = document.createElement('div');
-        mobileSheet.className = 'relative rounded-xl overflow-hidden mag-book-shadow bg-white mag-page-curl-hint cursor-pointer';
-        mobileSheet.onclick = () => publuuNext();
-        mobileSheet.appendChild(createPageImg(pData));
-        spreadEl.appendChild(mobileSheet);
-        updatePubluuControls();
-        highlightActiveThumbnail();
-        return;
-      }
-
-      if (spreadIdx === 0) {
-        const coverData = await getRenderedPageDataUrl(1, maxH);
-        const coverWrap = document.createElement('div');
-        coverWrap.className = 'relative rounded-r-2xl rounded-l-md overflow-hidden mag-book-shadow bg-white border-l-4 border-petroleo/40 mag-page-curl-hint cursor-pointer';
-        coverWrap.title = 'Clic para abrir la revista';
-        coverWrap.onclick = () => publuuNext();
-        coverWrap.appendChild(createPageImg(coverData));
-        spreadEl.appendChild(coverWrap);
+      if (!desktop) {
+        const pageNum = publuuSpreadIndex + 1;
+        const card = document.createElement('div');
+        card.className = 'relative rounded-xl overflow-hidden publuu-book-shadow bg-white';
+        const canvas = await renderPageCanvas(pageNum, maxHeight);
+        card.appendChild(canvas);
+        attachInteractiveCorners(card, 'right');
+        spreadEl.appendChild(card);
+      } else if (publuuSpreadIndex === 0) {
+        // Portada en escritorio
+        const cover = document.createElement('div');
+        cover.className = 'relative rounded-r-2xl rounded-l-md overflow-hidden publuu-book-shadow bg-white border-l-4 border-petroleo/40';
+        const canvas = await renderPageCanvas(1, maxHeight);
+        cover.appendChild(canvas);
+        attachInteractiveCorners(cover, 'right');
+        spreadEl.appendChild(cover);
       } else {
-        const leftPage = spreadIdx * 2;
+        // Pliego abierto de revista
+        const leftPage = publuuSpreadIndex * 2;
         const rightPage = leftPage + 1;
-        const leftData = await getRenderedPageDataUrl(leftPage, maxH);
 
         const book = document.createElement('div');
-        book.className = 'relative flex items-stretch rounded-2xl overflow-hidden mag-book-shadow bg-[#13232e]';
+        book.className = 'relative flex items-stretch rounded-2xl overflow-hidden publuu-book-shadow bg-[#12222c]';
 
-        const leftPane = document.createElement('div');
-        leftPane.className = 'relative bg-white cursor-pointer';
-        leftPane.title = 'Clic para volver atrás';
-        leftPane.onclick = () => publuuPrev();
-        leftPane.appendChild(createPageImg(leftData));
-        book.appendChild(leftPane);
+        const leftCard = document.createElement('div');
+        leftCard.className = 'relative bg-white publuu-page-edge-right';
+        const leftCanvas = await renderPageCanvas(leftPage, maxHeight);
+        leftCard.appendChild(leftCanvas);
+        attachInteractiveCorners(leftCard, 'left');
+        book.appendChild(leftCard);
 
         if (rightPage <= publuuTotalPages) {
           const spine = document.createElement('div');
-          spine.className = 'w-2.5 sm:w-3.5 shrink-0 mag-spine-crease z-10';
+          spine.className = 'w-2.5 sm:w-3.5 shrink-0 publuu-spine z-10';
           book.appendChild(spine);
 
-          const rightData = await getRenderedPageDataUrl(rightPage, maxH);
-          const rightPane = document.createElement('div');
-          rightPane.className = 'relative bg-white mag-page-curl-hint cursor-pointer';
-          rightPane.title = 'Clic para pasar la hoja';
-          rightPane.onclick = () => publuuNext();
-          rightPane.appendChild(createPageImg(rightData));
-          book.appendChild(rightPane);
+          const rightCard = document.createElement('div');
+          rightCard.className = 'relative bg-white publuu-page-edge-left';
+          const rightCanvas = await renderPageCanvas(rightPage, maxHeight);
+          rightCard.appendChild(rightCanvas);
+          attachInteractiveCorners(rightCard, 'right');
+          book.appendChild(rightCard);
         }
 
         spreadEl.appendChild(book);
@@ -1488,165 +1473,11 @@
 
       updatePubluuControls();
       highlightActiveThumbnail();
-    }
+      spreadEl.classList.remove('flip-forward', 'flip-backward');
 
-    async function animatePhysicalTurn(direction, targetSpreadIdx) {
-      if (!publuuPdfDoc || isAnimatingTurn) return;
-      if (!isDesktopView()) {
-        publuuSpreadIndex = targetSpreadIdx;
-        await renderStaticSpread(publuuSpreadIndex);
-        return;
-      }
-
-      isAnimatingTurn = true;
-      const spreadEl = document.getElementById('publuu-spread');
-      const maxH = getPageMaxHeight();
-      const prevIdx = publuuSpreadIndex;
-
-      spreadEl.innerHTML = '';
-
-      if (direction === 'next') {
-        const nextLeftPage = targetSpreadIdx * 2;
-        const nextRightPage = nextLeftPage + 1;
-
-        const baseBook = document.createElement('div');
-        baseBook.className = 'relative flex items-stretch rounded-2xl overflow-visible mag-book-shadow bg-[#13232e]';
-
-        // Página izquierda de destino ya visible abajo a la izquierda
-        const leftTargetData = await getRenderedPageDataUrl(nextLeftPage, maxH);
-        const leftTargetPane = document.createElement('div');
-        leftTargetPane.className = 'relative bg-white rounded-l-2xl overflow-hidden';
-        leftTargetPane.appendChild(createPageImg(leftTargetData));
-        baseBook.appendChild(leftTargetPane);
-
-        const spine = document.createElement('div');
-        spine.className = 'w-2.5 sm:w-3.5 shrink-0 mag-spine-crease z-20';
-        baseBook.appendChild(spine);
-
-        // Página derecha de destino debajo a la derecha (si existe)
-        const rightTargetPane = document.createElement('div');
-        rightTargetPane.className = 'relative bg-white rounded-r-2xl overflow-hidden';
-        if (nextRightPage <= publuuTotalPages) {
-          const rightTargetData = await getRenderedPageDataUrl(nextRightPage, maxH);
-          rightTargetPane.appendChild(createPageImg(rightTargetData));
-        } else {
-          rightTargetPane.style.width = `${leftTargetData.widthPx}px`;
-          rightTargetPane.style.height = `${leftTargetData.heightPx}px`;
-          rightTargetPane.className = 'relative bg-[#1b2e3b] rounded-r-2xl flex items-center justify-center text-xs text-crema/50';
-          rightTargetPane.textContent = 'Fin del reglamento';
-        }
-        baseBook.appendChild(rightTargetPane);
-
-        // Hoja que gira desde la derecha hacia la izquierda sobre el lomo
-        const turningPageNum = prevIdx === 0 ? 1 : (prevIdx * 2 + 1);
-        if (turningPageNum <= publuuTotalPages) {
-          const frontData = await getRenderedPageDataUrl(turningPageNum, maxH);
-          const flap = document.createElement('div');
-          flap.className = 'mag-flap absolute top-0 bottom-0 z-30 pointer-events-none';
-          flap.style.left = `${leftTargetData.widthPx + 12}px`;
-          flap.style.width = `${frontData.widthPx}px`;
-          flap.style.height = `${frontData.heightPx}px`;
-          flap.style.transformOrigin = 'left center';
-
-          const frontFace = document.createElement('div');
-          frontFace.className = 'mag-flap-face absolute inset-0 rounded-r-xl overflow-hidden shadow-2xl';
-          frontFace.appendChild(createPageImg(frontData));
-
-          const backFace = document.createElement('div');
-          backFace.className = 'mag-flap-back absolute inset-0 rounded-l-xl overflow-hidden shadow-2xl flex items-center justify-center p-6 text-petroleo/50 text-xs font-serif italic';
-          backFace.innerHTML = `<span class="opacity-60">Ludaria • Dorso de hoja</span>`;
-
-          flap.appendChild(frontFace);
-          flap.appendChild(backFace);
-          baseBook.appendChild(flap);
-
-          spreadEl.appendChild(baseBook);
-
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              flap.style.transform = 'rotateY(-178deg)';
-            });
-          });
-
-          await new Promise(r => setTimeout(r, 680));
-        } else {
-          spreadEl.appendChild(baseBook);
-          await new Promise(r => setTimeout(r, 120));
-        }
-      } else {
-        // Giro hacia atrás: desde la izquierda hacia la derecha
-        const currentLeftPage = prevIdx * 2;
-        const currentRightPage = currentLeftPage + 1;
-
-        const baseBook = document.createElement('div');
-        baseBook.className = 'relative flex items-stretch rounded-2xl overflow-visible mag-book-shadow bg-[#13232e]';
-
-        const leftPane = document.createElement('div');
-        leftPane.className = 'relative bg-white rounded-l-2xl overflow-hidden';
-        if (targetSpreadIdx === 0) {
-          const coverData = await getRenderedPageDataUrl(1, maxH);
-          leftPane.style.width = `${coverData.widthPx}px`;
-          leftPane.style.height = `${coverData.heightPx}px`;
-          leftPane.className = 'relative bg-[#0f1d27] rounded-l-2xl';
-        } else {
-          const prevLeftData = await getRenderedPageDataUrl(targetSpreadIdx * 2, maxH);
-          leftPane.appendChild(createPageImg(prevLeftData));
-        }
-        baseBook.appendChild(leftPane);
-
-        const spine = document.createElement('div');
-        spine.className = 'w-2.5 sm:w-3.5 shrink-0 mag-spine-crease z-20';
-        baseBook.appendChild(spine);
-
-        const rightPane = document.createElement('div');
-        rightPane.className = 'relative bg-white rounded-r-2xl overflow-hidden';
-        if (targetSpreadIdx === 0) {
-          const coverData = await getRenderedPageDataUrl(1, maxH);
-          rightPane.appendChild(createPageImg(coverData));
-        } else if (currentRightPage <= publuuTotalPages) {
-          const curRightData = await getRenderedPageDataUrl(currentRightPage, maxH);
-          rightPane.appendChild(createPageImg(curRightData));
-        }
-        baseBook.appendChild(rightPane);
-
-        if (currentLeftPage <= publuuTotalPages) {
-          const leftSheetData = await getRenderedPageDataUrl(currentLeftPage, maxH);
-          const flap = document.createElement('div');
-          flap.className = 'mag-flap absolute top-0 left-0 bottom-0 z-30 pointer-events-none';
-          flap.style.width = `${leftSheetData.widthPx}px`;
-          flap.style.height = `${leftSheetData.heightPx}px`;
-          flap.style.transformOrigin = 'right center';
-
-          const frontFace = document.createElement('div');
-          frontFace.className = 'mag-flap-face absolute inset-0 rounded-l-xl overflow-hidden shadow-2xl';
-          frontFace.appendChild(createPageImg(leftSheetData));
-
-          const backFace = document.createElement('div');
-          backFace.className = 'mag-flap-back absolute inset-0 rounded-r-xl overflow-hidden shadow-2xl flex items-center justify-center p-6 text-petroleo/50 text-xs font-serif italic';
-          backFace.innerHTML = `<span class="opacity-60">Ludaria • Dorso de hoja</span>`;
-
-          flap.appendChild(frontFace);
-          flap.appendChild(backFace);
-          baseBook.appendChild(flap);
-
-          spreadEl.appendChild(baseBook);
-
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              flap.style.transform = 'rotateY(178deg)';
-            });
-          });
-
-          await new Promise(r => setTimeout(r, 680));
-        } else {
-          spreadEl.appendChild(baseBook);
-          await new Promise(r => setTimeout(r, 120));
-        }
-      }
-
-      publuuSpreadIndex = targetSpreadIdx;
-      await renderStaticSpread(publuuSpreadIndex);
-      isAnimatingTurn = false;
+      setTimeout(() => {
+        isPubluuFlipping = false;
+      }, 220);
     }
 
     function buildPubluuThumbnails() {
@@ -1691,9 +1522,10 @@
     }
 
     async function goToPubluuSpread(idx) {
-      if (idx === publuuSpreadIndex || isAnimatingTurn) return;
+      if (idx === publuuSpreadIndex || isPubluuFlipping) return;
       const dir = idx > publuuSpreadIndex ? 'next' : 'prev';
-      await animatePhysicalTurn(dir, idx);
+      publuuSpreadIndex = idx;
+      await renderPubluuSpread(dir);
     }
 
     function updatePubluuControls() {
@@ -1735,14 +1567,16 @@
     }
 
     async function publuuNext() {
-      if (publuuSpreadIndex < getTotalSpreads() - 1 && !isAnimatingTurn) {
-        await animatePhysicalTurn('next', publuuSpreadIndex + 1);
+      if (publuuSpreadIndex < getTotalSpreads() - 1 && !isPubluuFlipping) {
+        publuuSpreadIndex += 1;
+        await renderPubluuSpread('next');
       }
     }
 
     async function publuuPrev() {
-      if (publuuSpreadIndex > 0 && !isAnimatingTurn) {
-        await animatePhysicalTurn('prev', publuuSpreadIndex - 1);
+      if (publuuSpreadIndex > 0 && !isPubluuFlipping) {
+        publuuSpreadIndex -= 1;
+        await renderPubluuSpread('prev');
       }
     }
 
@@ -1752,17 +1586,17 @@
     }
 
     async function changePubluuZoom(delta) {
-      if (!publuuPdfDoc || isAnimatingTurn) return;
-      publuuZoom = Math.min(1.5, Math.max(0.8, Number((publuuZoom + delta).toFixed(2))));
+      if (!publuuPdfDoc || isPubluuFlipping) return;
+      publuuZoom = Math.min(1.6, Math.max(0.8, Number((publuuZoom + delta).toFixed(2))));
       updateZoomLabel();
-      await renderStaticSpread(publuuSpreadIndex);
+      await renderPubluuSpread(null);
     }
 
     async function resetPubluuZoom() {
-      if (!publuuPdfDoc || isAnimatingTurn) return;
+      if (!publuuPdfDoc || isPubluuFlipping) return;
       publuuZoom = 1;
       updateZoomLabel();
-      await renderStaticSpread(publuuSpreadIndex);
+      await renderPubluuSpread(null);
     }
 
     function togglePubluuFullscreen() {
@@ -1787,19 +1621,19 @@
       publuuTotalPages = 0;
       publuuSpreadIndex = 0;
       publuuZoom = 1;
-      renderedCanvasCache.clear();
       resumeSlider();
     }
 
+    // Gestos táctiles / arrastre horizontal para pasar página
     const publuuViewport = document.getElementById('publuu-viewport');
     publuuViewport.addEventListener('pointerdown', e => {
-      pointerStartX = e.clientX;
+      dragStartX = e.clientX;
     });
     publuuViewport.addEventListener('pointerup', e => {
-      if (pointerStartX === null) return;
-      const diffX = e.clientX - pointerStartX;
-      pointerStartX = null;
-      if (Math.abs(diffX) > 65 && publuuZoom <= 1 && !isAnimatingTurn) {
+      if (dragStartX === null) return;
+      const diffX = e.clientX - dragStartX;
+      dragStartX = null;
+      if (Math.abs(diffX) > 65 && publuuZoom <= 1) {
         if (diffX < 0) publuuNext();
         else publuuPrev();
       }
@@ -1807,10 +1641,10 @@
 
     desktopMedia.addEventListener('change', () => {
       const open = !document.getElementById('publuu-modal').classList.contains('hidden');
-      if (open && publuuPdfDoc && !isAnimatingTurn) {
+      if (open && publuuPdfDoc && !isPubluuFlipping) {
         publuuSpreadIndex = 0;
         buildPubluuThumbnails();
-        renderStaticSpread(0);
+        renderPubluuSpread(null);
       }
     });
 
