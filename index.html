@@ -102,32 +102,51 @@
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    /* Flipbook Revista */
-    .flipbook-stage {
-      perspective: 2200px;
+    /* Flipbook Estilo Publuu */
+    .publuu-canvas-bg {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(200, 155, 84, 0.08), transparent 60%),
+        linear-gradient(180deg, #10202b 0%, #09131a 100%);
     }
-    .flipbook-spread {
+    .publuu-stage {
+      perspective: 2400px;
+    }
+    .publuu-spread {
       transform-style: preserve-3d;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+      transition: transform 0.52s cubic-bezier(0.2, 0.85, 0.25, 1), opacity 0.32s ease;
     }
-    .flipbook-spread.turning-next {
-      transform: rotateY(-16deg) scale(0.985);
-      opacity: 0.25;
+    .publuu-spread.flip-forward {
+      transform: rotateY(-18deg) translateX(-18px) scale(0.985);
+      opacity: 0.22;
     }
-    .flipbook-spread.turning-prev {
-      transform: rotateY(16deg) scale(0.985);
-      opacity: 0.25;
+    .publuu-spread.flip-backward {
+      transform: rotateY(18deg) translateX(18px) scale(0.985);
+      opacity: 0.22;
     }
-    .magazine-spine {
+    .publuu-book-shadow {
+      box-shadow:
+        0 28px 75px rgba(0, 0, 0, 0.78),
+        0 6px 20px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+    .publuu-spine {
       background: linear-gradient(
-        to right,
-        rgba(17, 38, 51, 0.32) 0%,
-        rgba(255, 255, 255, 0.35) 35%,
-        rgba(17, 38, 51, 0.14) 50%,
-        rgba(255, 255, 255, 0.35) 65%,
-        rgba(17, 38, 51, 0.32) 100%
+        90deg,
+        rgba(0, 0, 0, 0.02) 0%,
+        rgba(0, 0, 0, 0.38) 45%,
+        rgba(255, 255, 255, 0.28) 50%,
+        rgba(0, 0, 0, 0.38) 55%,
+        rgba(0, 0, 0, 0.02) 100%
       );
-      box-shadow: 0 0 18px rgba(0, 0, 0, 0.35);
+    }
+    .publuu-page-edge-left {
+      box-shadow: inset 8px 0 14px -8px rgba(0, 0, 0, 0.28);
+    }
+    .publuu-page-edge-right {
+      box-shadow: inset -8px 0 14px -8px rgba(0, 0, 0, 0.28);
+    }
+    .publuu-corner-curl {
+      background: linear-gradient(135deg, transparent 55%, rgba(17, 38, 51, 0.14) 82%, rgba(200, 155, 84, 0.38) 100%);
     }
   </style>
 </head>
@@ -510,23 +529,44 @@
     </div>
   </div>
 
-  <!-- MODAL VISOR PDF TIPO REVISTA (ESCRITORIO: PORTADA + DOBLE PÁGINA | MÓVIL: 1 PÁGINA) -->
-  <div id="flipbook-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-petroleo/85 backdrop-blur-md" onclick="closeFlipbookModal(event)">
-    <div class="modal-enter bg-petroleo text-crema rounded-3xl max-w-6xl w-full h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-dorado/30" onclick="event.stopPropagation()">
+  <!-- MODAL FLIPBOOK ESTILO PUBLUU -->
+  <div id="publuu-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-0 sm:p-4 bg-black/85 backdrop-blur-md" onclick="closePubluuModal(event)">
+    <div id="publuu-shell" class="modal-enter publuu-canvas-bg text-crema w-full h-full sm:h-[94vh] sm:max-w-6xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl border border-white/10" onclick="event.stopPropagation()">
       
-      <div class="px-5 sm:px-7 py-4 bg-petroleoClaro/70 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-        <div class="min-w-0">
-          <span class="text-[11px] font-bold uppercase tracking-widest text-dorado block">Reglamento Oficial • Flipbook Revista</span>
-          <h3 id="flipbook-title" class="font-serif text-lg sm:text-2xl font-bold text-crema truncate"></h3>
+      <!-- Barra superior estilo Publuu -->
+      <div class="px-4 sm:px-6 py-3 bg-black/45 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="px-2.5 py-1 rounded-md bg-dorado/20 border border-dorado/40 text-dorado text-[10px] font-bold uppercase tracking-widest shrink-0">
+            Flipbook
+          </span>
+          <h3 id="publuu-title" class="font-serif text-base sm:text-xl font-bold text-crema truncate"></h3>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-3">
-          <a id="flipbook-download-link" href="#" download
-             class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-crema border border-white/15 transition-colors">
-            <span>Descargar PDF</span>
-            <span>↗</span>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Zoom -->
+          <div class="hidden sm:flex items-center bg-white/10 rounded-xl border border-white/10 p-0.5">
+            <button onclick="changePubluuZoom(-0.2)" title="Alejar" class="w-8 h-8 rounded-lg hover:bg-white/15 flex items-center justify-center text-sm font-bold cursor-pointer">−</button>
+            <button id="publuu-zoom-label" onclick="resetPubluuZoom()" title="Restablecer zoom" class="px-2 h-8 rounded-lg hover:bg-white/15 text-xs font-semibold cursor-pointer">100%</button>
+            <button onclick="changePubluuZoom(0.2)" title="Acercar" class="w-8 h-8 rounded-lg hover:bg-white/15 flex items-center justify-center text-sm font-bold cursor-pointer">+</button>
+          </div>
+
+          <!-- Pantalla completa -->
+          <button onclick="togglePubluuFullscreen()" title="Pantalla completa"
+                  class="hidden md:flex w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 items-center justify-center text-crema border border-white/10 transition-colors cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+            </svg>
+          </button>
+
+          <!-- Descargar -->
+          <a id="publuu-download-link" href="#" download
+             class="hidden sm:inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-crema border border-white/10 transition-colors">
+            <span>PDF</span>
+            <span>↓</span>
           </a>
-          <button onclick="closeFlipbookModal()" class="p-2 rounded-xl bg-white/10 hover:bg-terracota text-crema transition-colors cursor-pointer" aria-label="Cerrar visor">
+
+          <!-- Cerrar -->
+          <button onclick="closePubluuModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-terracota text-crema flex items-center justify-center border border-white/10 transition-colors cursor-pointer" aria-label="Cerrar flipbook">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
             </svg>
@@ -534,39 +574,60 @@
         </div>
       </div>
 
-      <div class="flipbook-stage flex-1 relative bg-[#0b1922] flex items-center justify-center p-3 sm:p-7 overflow-auto">
+      <!-- Escenario central de lectura -->
+      <div id="publuu-viewport" class="publuu-stage flex-1 relative flex items-center justify-center p-3 sm:p-6 overflow-auto select-none">
         
-        <div id="flipbook-loading" class="text-center space-y-3">
+        <div id="publuu-loading" class="text-center space-y-3">
           <div class="w-10 h-10 border-4 border-dorado/30 border-t-dorado rounded-full animate-spin mx-auto"></div>
-          <p class="text-sm text-crema/80 font-medium">Preparando revista...</p>
+          <p class="text-sm text-crema/80 font-medium">Cargando reglamento interactivo...</p>
         </div>
 
-        <div id="flipbook-fallback" class="hidden max-w-md text-center bg-petroleoClaro/60 border border-white/15 rounded-2xl p-6 space-y-4">
-          <p id="flipbook-fallback-title" class="font-serif text-xl font-bold text-dorado"></p>
-          <p id="flipbook-fallback-msg" class="text-sm text-crema/80 leading-relaxed"></p>
-          <div id="flipbook-fallback-actions" class="flex flex-wrap items-center justify-center gap-3 pt-1"></div>
+        <div id="publuu-fallback" class="hidden max-w-md text-center bg-petroleoClaro/70 border border-white/15 rounded-2xl p-6 space-y-4">
+          <p id="publuu-fallback-title" class="font-serif text-xl font-bold text-dorado"></p>
+          <p id="publuu-fallback-msg" class="text-sm text-crema/80 leading-relaxed"></p>
+          <div id="publuu-fallback-actions" class="flex flex-wrap items-center justify-center gap-3 pt-1"></div>
         </div>
 
-        <!-- Contenedor dinámico de Portada / Pliego Doble (Escritorio) / Página Simple (Móvil) -->
-        <div id="flipbook-spread" class="flipbook-spread hidden items-center justify-center max-w-full max-h-full"></div>
+        <!-- Botones flotantes laterales en escritorio -->
+        <button id="publuu-side-prev" onclick="publuuPrev()" aria-label="Página anterior"
+                class="hidden md:flex fixed md:absolute left-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-black/55 hover:bg-dorado text-white hover:text-petroleo border border-white/15 backdrop-blur-sm items-center justify-center transition-all disabled:opacity-20 disabled:pointer-events-none cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </button>
+
+        <button id="publuu-side-next" onclick="publuuNext()" aria-label="Página siguiente"
+                class="hidden md:flex fixed md:absolute right-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-black/55 hover:bg-dorado text-white hover:text-petroleo border border-white/15 backdrop-blur-sm items-center justify-center transition-all disabled:opacity-20 disabled:pointer-events-none cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+
+        <!-- Contenedor del pliego / portada / página móvil -->
+        <div id="publuu-spread" class="publuu-spread hidden items-center justify-center origin-center"></div>
       </div>
 
-      <div class="px-4 sm:px-7 py-3.5 bg-petroleoClaro/70 border-t border-white/10 flex items-center justify-between gap-3">
-        <button id="flipbook-prev-btn" onclick="flipbookPrev()"
-                class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-white/10 hover:bg-dorado text-crema hover:text-petroleo text-xs sm:text-sm font-bold transition-all disabled:opacity-35 disabled:pointer-events-none cursor-pointer">
-          <span>←</span>
-          <span id="flipbook-prev-label">Anterior</span>
-        </button>
+      <!-- Tira de miniaturas + barra de navegación inferior estilo Publuu -->
+      <div class="bg-black/55 border-t border-white/10 shrink-0">
+        <div id="publuu-thumbnails" class="hidden sm:flex items-center justify-start sm:justify-center gap-2 px-4 py-2 overflow-x-auto no-scrollbar border-b border-white/5"></div>
 
-        <div class="text-xs sm:text-sm font-semibold text-crema/90 text-center">
-          <span id="flipbook-page-indicator">Página 0 de 0</span>
+        <div class="px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <button id="publuu-prev-btn" onclick="publuuPrev()"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-dorado text-crema hover:text-petroleo text-xs sm:text-sm font-bold transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer">
+            <span>←</span>
+            <span>Anterior</span>
+          </button>
+
+          <span id="publuu-page-label" class="text-xs sm:text-sm font-semibold text-crema/90">
+            Página 0 de 0
+          </span>
+
+          <button id="publuu-next-btn" onclick="publuuNext()"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-dorado hover:bg-dorado/90 text-petroleo text-xs sm:text-sm font-bold transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer">
+            <span>Siguiente</span>
+            <span>→</span>
+          </button>
         </div>
-
-        <button id="flipbook-next-btn" onclick="flipbookNext()"
-                class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-dorado hover:bg-dorado/90 text-petroleo text-xs sm:text-sm font-bold transition-all disabled:opacity-35 disabled:pointer-events-none cursor-pointer">
-          <span id="flipbook-next-label">Siguiente</span>
-          <span>→</span>
-        </button>
       </div>
     </div>
   </div>
@@ -931,24 +992,24 @@
     let selectedCategory = 'Todos';
     let cart = JSON.parse(localStorage.getItem('ludaria_selection') || '[]');
 
-    // Estado del Flipbook Revista
-    // spreadIndex = 0 -> Portada en escritorio (pág 1) / Pág 1 en móvil
-    // spreadIndex >= 1 -> En escritorio: pág (2*spreadIndex) y (2*spreadIndex + 1). En móvil: pág (spreadIndex + 1)
-    let flipbookPdfDoc = null;
-    let flipbookTotalPages = 0;
-    let flipbookSpreadIndex = 0;
-    let isFlipping = false;
-    const desktopQuery = window.matchMedia('(min-width: 768px)');
+    // Estado Flipbook estilo Publuu
+    let publuuPdfDoc = null;
+    let publuuTotalPages = 0;
+    let publuuSpreadIndex = 0;
+    let publuuZoom = 1;
+    let isPubluuFlipping = false;
+    let dragStartX = null;
+    const desktopMedia = window.matchMedia('(min-width: 768px)');
 
-    function isDesktopMagazine() {
-      return desktopQuery.matches;
+    function isDesktopView() {
+      return desktopMedia.matches;
     }
 
     function getTotalSpreads() {
-      if (!flipbookTotalPages) return 0;
-      if (!isDesktopMagazine()) return flipbookTotalPages;
-      if (flipbookTotalPages === 1) return 1;
-      return 1 + Math.ceil((flipbookTotalPages - 1) / 2);
+      if (!publuuTotalPages) return 0;
+      if (!isDesktopView()) return publuuTotalPages;
+      if (publuuTotalPages === 1) return 1;
+      return 1 + Math.ceil((publuuTotalPages - 1) / 2);
     }
 
     function getBannerAsset(game) {
@@ -1235,31 +1296,36 @@
       document.body.style.overflow = '';
     }
 
-    // MODAL FLIPBOOK REVISTA (ESCRITORIO DOBLE PÁGINA CON PORTADA / MÓVIL 1 PÁGINA)
+    // FLIPBOOK ESTILO PUBLUU
     async function openRulebookModal(gameId) {
       const game = GAMES.find(g => g.id === gameId);
       if (!game) return;
 
       pauseSlider();
-      const modal = document.getElementById('flipbook-modal');
-      const titleEl = document.getElementById('flipbook-title');
-      const downloadLink = document.getElementById('flipbook-download-link');
-      const loadingEl = document.getElementById('flipbook-loading');
-      const fallbackEl = document.getElementById('flipbook-fallback');
-      const fallbackTitle = document.getElementById('flipbook-fallback-title');
-      const fallbackMsg = document.getElementById('flipbook-fallback-msg');
-      const fallbackActions = document.getElementById('flipbook-fallback-actions');
-      const spreadEl = document.getElementById('flipbook-spread');
+      const modal = document.getElementById('publuu-modal');
+      const titleEl = document.getElementById('publuu-title');
+      const downloadLink = document.getElementById('publuu-download-link');
+      const loadingEl = document.getElementById('publuu-loading');
+      const fallbackEl = document.getElementById('publuu-fallback');
+      const fallbackTitle = document.getElementById('publuu-fallback-title');
+      const fallbackMsg = document.getElementById('publuu-fallback-msg');
+      const fallbackActions = document.getElementById('publuu-fallback-actions');
+      const spreadEl = document.getElementById('publuu-spread');
+      const thumbsEl = document.getElementById('publuu-thumbnails');
 
       titleEl.textContent = `${game.title} — Reglamento`;
+      publuuZoom = 1;
+      updateZoomLabel();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       document.body.style.overflow = 'hidden';
 
       spreadEl.classList.add('hidden');
+      spreadEl.classList.remove('flex');
       spreadEl.innerHTML = '';
+      thumbsEl.innerHTML = '';
       fallbackEl.classList.add('hidden');
-      updateFlipbookControls();
+      updatePubluuControls();
 
       if (!game.rulebookPdf) {
         loadingEl.classList.add('hidden');
@@ -1267,7 +1333,7 @@
         fallbackTitle.textContent = 'Reglamento PDF pendiente';
         fallbackMsg.textContent = `Todavía no hay un archivo PDF asignado para "${game.title}". Podés agregarlo en la carpeta pdf/ y vincular su ruta en rulebookPdf.`;
         fallbackActions.innerHTML = `
-          <button onclick="closeFlipbookModal()" class="px-5 py-2.5 rounded-xl bg-dorado text-petroleo font-bold text-xs cursor-pointer">
+          <button onclick="closePubluuModal()" class="px-5 py-2.5 rounded-xl bg-dorado text-petroleo font-bold text-xs cursor-pointer">
             Volver al sitio
           </button>
         `;
@@ -1282,14 +1348,16 @@
       try {
         if (!window.pdfjsLib) throw new Error('PDF.js no disponible');
         const encodedUrl = encodeURI(game.rulebookPdf);
-        flipbookPdfDoc = await pdfjsLib.getDocument(encodedUrl).promise;
-        flipbookTotalPages = flipbookPdfDoc.numPages;
-        flipbookSpreadIndex = 0;
+        publuuPdfDoc = await pdfjsLib.getDocument(encodedUrl).promise;
+        publuuTotalPages = publuuPdfDoc.numPages;
+        publuuSpreadIndex = 0;
 
         loadingEl.classList.add('hidden');
         spreadEl.classList.remove('hidden');
         spreadEl.classList.add('flex');
-        await renderCurrentSpread(null);
+
+        await renderPubluuSpread(null);
+        buildPubluuThumbnails();
       } catch (err) {
         console.error(err);
         loadingEl.classList.add('hidden');
@@ -1300,7 +1368,7 @@
              class="px-5 py-2.5 rounded-xl bg-dorado text-petroleo font-bold text-xs">
             Abrir PDF directo
           </a>
-          <button onclick="closeFlipbookModal()" class="px-5 py-2.5 rounded-xl bg-white/10 text-crema font-semibold text-xs cursor-pointer">
+          <button onclick="closePubluuModal()" class="px-5 py-2.5 rounded-xl bg-white/10 text-crema font-semibold text-xs cursor-pointer">
             Cerrar
           </button>
         `;
@@ -1308,164 +1376,275 @@
       }
     }
 
-    async function renderPdfPageToCanvas(pageNum, maxHeightPx) {
-      const page = await flipbookPdfDoc.getPage(pageNum);
-      const unscaledViewport = page.getViewport({ scale: 1 });
-      const fitScale = Math.min(Math.max(maxHeightPx / unscaledViewport.height, 0.6), 2.0);
-      const viewport = page.getViewport({ scale: fitScale });
+    async function renderPageCanvas(pageNum, maxHeightPx) {
+      const page = await publuuPdfDoc.getPage(pageNum);
+      const baseViewport = page.getViewport({ scale: 1 });
+      const scale = Math.min(Math.max((maxHeightPx * publuuZoom) / baseViewport.height, 0.5), 2.4);
+      const viewport = page.getViewport({ scale });
 
       const canvas = document.createElement('canvas');
       canvas.width = Math.floor(viewport.width);
       canvas.height = Math.floor(viewport.height);
-      canvas.className = 'block max-w-full max-h-[calc(92vh-190px)] w-auto h-auto object-contain bg-white';
+      canvas.className = 'block max-w-full max-h-[calc(94vh-215px)] w-auto h-auto object-contain bg-white';
 
       const ctx = canvas.getContext('2d');
       await page.render({ canvasContext: ctx, viewport }).promise;
       return canvas;
     }
 
-    async function renderCurrentSpread(direction) {
-      if (!flipbookPdfDoc || isFlipping) return;
-      isFlipping = true;
+    function attachInteractiveCorners(wrapper, side) {
+      if (side === 'right') {
+        const curl = document.createElement('button');
+        curl.type = 'button';
+        curl.title = 'Siguiente página';
+        curl.onclick = (e) => { e.stopPropagation(); publuuNext(); };
+        curl.className = 'publuu-corner-curl opacity-0 hover:opacity-100 transition-opacity absolute bottom-0 right-0 w-12 h-12 cursor-pointer z-20';
+        wrapper.appendChild(curl);
+      } else if (side === 'left') {
+        const curl = document.createElement('button');
+        curl.type = 'button';
+        curl.title = 'Página anterior';
+        curl.onclick = (e) => { e.stopPropagation(); publuuPrev(); };
+        curl.className = 'opacity-0 hover:opacity-100 transition-opacity absolute bottom-0 left-0 w-12 h-12 bg-gradient-to-tr from-dorado/30 via-black/10 to-transparent cursor-pointer z-20';
+        wrapper.appendChild(curl);
+      }
+    }
 
-      const spreadEl = document.getElementById('flipbook-spread');
-      const isDesktop = isDesktopMagazine();
-      const maxHeight = Math.max(window.innerHeight * 0.72, 360);
+    async function renderPubluuSpread(direction) {
+      if (!publuuPdfDoc || isPubluuFlipping) return;
+      isPubluuFlipping = true;
 
-      if (direction === 'next') spreadEl.classList.add('turning-next');
-      if (direction === 'prev') spreadEl.classList.add('turning-prev');
+      const spreadEl = document.getElementById('publuu-spread');
+      const desktop = isDesktopView();
+      const maxHeight = Math.max(window.innerHeight * 0.72, 340);
+
+      if (direction === 'next') spreadEl.classList.add('flip-forward');
+      if (direction === 'prev') spreadEl.classList.add('flip-backward');
 
       await new Promise(r => setTimeout(r, direction ? 160 : 0));
-
       spreadEl.innerHTML = '';
 
-      if (!isDesktop) {
-        // Móvil: 1 sola página
-        const pageNum = flipbookSpreadIndex + 1;
-        const pageBox = document.createElement('div');
-        pageBox.className = 'rounded-xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.65)] border border-dorado/20 bg-white';
-        const canvas = await renderPdfPageToCanvas(pageNum, maxHeight);
-        pageBox.appendChild(canvas);
-        spreadEl.appendChild(pageBox);
-      } else if (flipbookSpreadIndex === 0) {
-        // Escritorio Portada: página 1 centrada como tapa de revista
-        const coverBox = document.createElement('div');
-        coverBox.className = 'relative rounded-r-2xl rounded-l-md overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,0.75)] border border-dorado/30 bg-white';
-        const canvas = await renderPdfPageToCanvas(1, maxHeight);
-        coverBox.appendChild(canvas);
-        spreadEl.appendChild(coverBox);
+      if (!desktop) {
+        const pageNum = publuuSpreadIndex + 1;
+        const card = document.createElement('div');
+        card.className = 'relative rounded-xl overflow-hidden publuu-book-shadow bg-white';
+        const canvas = await renderPageCanvas(pageNum, maxHeight);
+        card.appendChild(canvas);
+        attachInteractiveCorners(card, 'right');
+        spreadEl.appendChild(card);
+      } else if (publuuSpreadIndex === 0) {
+        // Portada en escritorio
+        const cover = document.createElement('div');
+        cover.className = 'relative rounded-r-2xl rounded-l-md overflow-hidden publuu-book-shadow bg-white border-l-4 border-petroleo/40';
+        const canvas = await renderPageCanvas(1, maxHeight);
+        cover.appendChild(canvas);
+        attachInteractiveCorners(cover, 'right');
+        spreadEl.appendChild(cover);
       } else {
-        // Escritorio Doble Página: pág izquierda y pág derecha
-        const leftPage = flipbookSpreadIndex * 2;
+        // Pliego abierto de revista
+        const leftPage = publuuSpreadIndex * 2;
         const rightPage = leftPage + 1;
 
-        const bookFrame = document.createElement('div');
-        bookFrame.className = 'relative flex items-stretch rounded-2xl overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.8)] border border-dorado/25 bg-[#1a2c38]';
+        const book = document.createElement('div');
+        book.className = 'relative flex items-stretch rounded-2xl overflow-hidden publuu-book-shadow bg-[#12222c]';
 
-        const leftBox = document.createElement('div');
-        leftBox.className = 'bg-white flex items-center justify-center';
-        const leftCanvas = await renderPdfPageToCanvas(leftPage, maxHeight);
-        leftBox.appendChild(leftCanvas);
-        bookFrame.appendChild(leftBox);
+        const leftCard = document.createElement('div');
+        leftCard.className = 'relative bg-white publuu-page-edge-right';
+        const leftCanvas = await renderPageCanvas(leftPage, maxHeight);
+        leftCard.appendChild(leftCanvas);
+        attachInteractiveCorners(leftCard, 'left');
+        book.appendChild(leftCard);
 
-        if (rightPage <= flipbookTotalPages) {
+        if (rightPage <= publuuTotalPages) {
           const spine = document.createElement('div');
-          spine.className = 'w-2 sm:w-3 shrink-0 magazine-spine z-10';
-          bookFrame.appendChild(spine);
+          spine.className = 'w-2.5 sm:w-3.5 shrink-0 publuu-spine z-10';
+          book.appendChild(spine);
 
-          const rightBox = document.createElement('div');
-          rightBox.className = 'bg-white flex items-center justify-center';
-          const rightCanvas = await renderPdfPageToCanvas(rightPage, maxHeight);
-          rightBox.appendChild(rightCanvas);
-          bookFrame.appendChild(rightBox);
+          const rightCard = document.createElement('div');
+          rightCard.className = 'relative bg-white publuu-page-edge-left';
+          const rightCanvas = await renderPageCanvas(rightPage, maxHeight);
+          rightCard.appendChild(rightCanvas);
+          attachInteractiveCorners(rightCard, 'right');
+          book.appendChild(rightCard);
         }
 
-        spreadEl.appendChild(bookFrame);
+        spreadEl.appendChild(book);
       }
 
-      updateFlipbookControls();
-      spreadEl.classList.remove('turning-next', 'turning-prev');
+      updatePubluuControls();
+      highlightActiveThumbnail();
+      spreadEl.classList.remove('flip-forward', 'flip-backward');
 
       setTimeout(() => {
-        isFlipping = false;
+        isPubluuFlipping = false;
       }, 220);
     }
 
-    function updateFlipbookControls() {
-      const indicator = document.getElementById('flipbook-page-indicator');
-      const prevBtn = document.getElementById('flipbook-prev-btn');
-      const nextBtn = document.getElementById('flipbook-next-btn');
-      const prevLabel = document.getElementById('flipbook-prev-label');
-      const nextLabel = document.getElementById('flipbook-next-label');
+    function buildPubluuThumbnails() {
+      const thumbsEl = document.getElementById('publuu-thumbnails');
+      if (!publuuTotalPages) return;
 
-      if (!flipbookPdfDoc || flipbookTotalPages <= 0) {
-        indicator.textContent = 'Sin páginas';
+      const totalSpreads = getTotalSpreads();
+      thumbsEl.innerHTML = Array.from({ length: totalSpreads }, (_, idx) => {
+        let label = '';
+        if (!isDesktopView()) {
+          label = `Pág ${idx + 1}`;
+        } else if (idx === 0) {
+          label = 'Portada';
+        } else {
+          const l = idx * 2;
+          const r = l + 1;
+          label = r <= publuuTotalPages ? `${l}–${r}` : `${l}`;
+        }
+
+        return `
+          <button onclick="goToPubluuSpread(${idx})" data-spread-thumb="${idx}"
+                  class="publuu-thumb shrink-0 px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer border ${
+                    idx === publuuSpreadIndex
+                      ? 'bg-dorado text-petroleo border-dorado'
+                      : 'bg-white/5 text-crema/70 hover:bg-white/15 border-white/10'
+                  }">
+            ${label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function highlightActiveThumbnail() {
+      document.querySelectorAll('.publuu-thumb').forEach(btn => {
+        const active = Number(btn.dataset.spreadThumb) === publuuSpreadIndex;
+        btn.className = `publuu-thumb shrink-0 px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer border ${
+          active
+            ? 'bg-dorado text-petroleo border-dorado'
+            : 'bg-white/5 text-crema/70 hover:bg-white/15 border-white/10'
+        }`;
+      });
+    }
+
+    async function goToPubluuSpread(idx) {
+      if (idx === publuuSpreadIndex || isPubluuFlipping) return;
+      const dir = idx > publuuSpreadIndex ? 'next' : 'prev';
+      publuuSpreadIndex = idx;
+      await renderPubluuSpread(dir);
+    }
+
+    function updatePubluuControls() {
+      const label = document.getElementById('publuu-page-label');
+      const prevBtn = document.getElementById('publuu-prev-btn');
+      const nextBtn = document.getElementById('publuu-next-btn');
+      const sidePrev = document.getElementById('publuu-side-prev');
+      const sideNext = document.getElementById('publuu-side-next');
+
+      if (!publuuPdfDoc || publuuTotalPages <= 0) {
+        label.textContent = 'Sin páginas';
         prevBtn.disabled = true;
         nextBtn.disabled = true;
+        sidePrev.disabled = true;
+        sideNext.disabled = true;
         return;
       }
 
       const totalSpreads = getTotalSpreads();
-      prevBtn.disabled = flipbookSpreadIndex <= 0;
-      nextBtn.disabled = flipbookSpreadIndex >= totalSpreads - 1;
+      const canPrev = publuuSpreadIndex > 0;
+      const canNext = publuuSpreadIndex < totalSpreads - 1;
 
-      if (!isDesktopMagazine()) {
-        const currentPage = flipbookSpreadIndex + 1;
-        indicator.textContent = `Página ${currentPage} de ${flipbookTotalPages}`;
-        prevLabel.textContent = 'Anterior';
-        nextLabel.textContent = 'Siguiente';
-      } else if (flipbookSpreadIndex === 0) {
-        indicator.textContent = `Portada (Pág. 1 de ${flipbookTotalPages})`;
-        prevLabel.textContent = 'Anterior';
-        nextLabel.textContent = 'Abrir revista';
+      prevBtn.disabled = !canPrev;
+      nextBtn.disabled = !canNext;
+      sidePrev.disabled = !canPrev;
+      sideNext.disabled = !canNext;
+
+      if (!isDesktopView()) {
+        label.textContent = `Página ${publuuSpreadIndex + 1} de ${publuuTotalPages}`;
+      } else if (publuuSpreadIndex === 0) {
+        label.textContent = `Portada • Pág. 1 de ${publuuTotalPages}`;
       } else {
-        const leftPage = flipbookSpreadIndex * 2;
-        const rightPage = leftPage + 1;
-        const rangeText = rightPage <= flipbookTotalPages
-          ? `Págs. ${leftPage}-${rightPage} de ${flipbookTotalPages}`
-          : `Pág. ${leftPage} de ${flipbookTotalPages}`;
-        indicator.textContent = rangeText;
-        prevLabel.textContent = flipbookSpreadIndex === 1 ? 'Ver portada' : 'Hoja anterior';
-        nextLabel.textContent = 'Hoja siguiente';
+        const l = publuuSpreadIndex * 2;
+        const r = l + 1;
+        label.textContent = r <= publuuTotalPages
+          ? `Págs. ${l}–${r} de ${publuuTotalPages}`
+          : `Pág. ${l} de ${publuuTotalPages}`;
       }
     }
 
-    async function flipbookNext() {
-      const totalSpreads = getTotalSpreads();
-      if (flipbookSpreadIndex < totalSpreads - 1 && !isFlipping) {
-        flipbookSpreadIndex += 1;
-        await renderCurrentSpread('next');
+    async function publuuNext() {
+      if (publuuSpreadIndex < getTotalSpreads() - 1 && !isPubluuFlipping) {
+        publuuSpreadIndex += 1;
+        await renderPubluuSpread('next');
       }
     }
 
-    async function flipbookPrev() {
-      if (flipbookSpreadIndex > 0 && !isFlipping) {
-        flipbookSpreadIndex -= 1;
-        await renderCurrentSpread('prev');
+    async function publuuPrev() {
+      if (publuuSpreadIndex > 0 && !isPubluuFlipping) {
+        publuuSpreadIndex -= 1;
+        await renderPubluuSpread('prev');
       }
     }
 
-    function closeFlipbookModal(e) {
+    function updateZoomLabel() {
+      const el = document.getElementById('publuu-zoom-label');
+      if (el) el.textContent = `${Math.round(publuuZoom * 100)}%`;
+    }
+
+    async function changePubluuZoom(delta) {
+      if (!publuuPdfDoc || isPubluuFlipping) return;
+      publuuZoom = Math.min(1.6, Math.max(0.8, Number((publuuZoom + delta).toFixed(2))));
+      updateZoomLabel();
+      await renderPubluuSpread(null);
+    }
+
+    async function resetPubluuZoom() {
+      if (!publuuPdfDoc || isPubluuFlipping) return;
+      publuuZoom = 1;
+      updateZoomLabel();
+      await renderPubluuSpread(null);
+    }
+
+    function togglePubluuFullscreen() {
+      const shell = document.getElementById('publuu-shell');
+      if (!document.fullscreenElement) {
+        shell.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    function closePubluuModal(e) {
       if (e && e.target !== e.currentTarget) return;
-      const modal = document.getElementById('flipbook-modal');
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+      const modal = document.getElementById('publuu-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       document.body.style.overflow = '';
-      flipbookPdfDoc = null;
-      flipbookTotalPages = 0;
-      flipbookSpreadIndex = 0;
+      publuuPdfDoc = null;
+      publuuTotalPages = 0;
+      publuuSpreadIndex = 0;
+      publuuZoom = 1;
       resumeSlider();
     }
 
-    // Reajustar vista si cambia entre móvil y escritorio con el modal abierto
-    desktopQuery.addEventListener('change', () => {
-      const modalOpen = !document.getElementById('flipbook-modal').classList.contains('hidden');
-      if (modalOpen && flipbookPdfDoc && !isFlipping) {
-        const currentSinglePage = isDesktopMagazine()
-          ? (flipbookSpreadIndex === 0 ? 1 : flipbookSpreadIndex * 2)
-          : (flipbookSpreadIndex === 0 ? 0 : Math.min((flipbookSpreadIndex * 2) - 1, flipbookTotalPages - 1));
-        flipbookSpreadIndex = currentSinglePage;
-        renderCurrentSpread(null);
+    // Gestos táctiles / arrastre horizontal para pasar página
+    const publuuViewport = document.getElementById('publuu-viewport');
+    publuuViewport.addEventListener('pointerdown', e => {
+      dragStartX = e.clientX;
+    });
+    publuuViewport.addEventListener('pointerup', e => {
+      if (dragStartX === null) return;
+      const diffX = e.clientX - dragStartX;
+      dragStartX = null;
+      if (Math.abs(diffX) > 65 && publuuZoom <= 1) {
+        if (diffX < 0) publuuNext();
+        else publuuPrev();
+      }
+    });
+
+    desktopMedia.addEventListener('change', () => {
+      const open = !document.getElementById('publuu-modal').classList.contains('hidden');
+      if (open && publuuPdfDoc && !isPubluuFlipping) {
+        publuuSpreadIndex = 0;
+        buildPubluuThumbnails();
+        renderPubluuSpread(null);
       }
     });
 
@@ -1608,13 +1787,13 @@
     }
 
     document.addEventListener('keydown', e => {
-      const flipbookOpen = !document.getElementById('flipbook-modal').classList.contains('hidden');
+      const flipbookOpen = !document.getElementById('publuu-modal').classList.contains('hidden');
       if (flipbookOpen) {
-        if (e.key === 'ArrowRight') flipbookNext();
-        if (e.key === 'ArrowLeft') flipbookPrev();
+        if (e.key === 'ArrowRight') publuuNext();
+        if (e.key === 'ArrowLeft') publuuPrev();
       }
       if (e.key === 'Escape') {
-        closeFlipbookModal();
+        closePubluuModal();
         closeGameModal();
         closeExperienceModal();
         toggleCart(false);
