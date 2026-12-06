@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ludaria Juegos — Experiencias Lúdicas de Autor | Montevideo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crema: '#FAF6F0',
+            arena: '#F1E9DD',
+            petroleo: '#112633',
+            petroleoClaro: '#1C3B4E',
+            dorado: '#C89B54',
+            terracota: '#D95D39',
+            tinta: '#1E293B'
+          },
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF6F0;
+      color: #1E293B;
+      background-image: radial-gradient(rgba(17, 38, 51, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    /* Cinta panorámica donde CADA imagen ocupa 100vw (todo el ancho de la pantalla) */
+    @keyframes fullWidthScroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    .fullwidth-marquee-track {
+      display: flex;
+      width: max-content;
+      height: 100%;
+      animation: fullWidthScroll 55s linear infinite;
+      will-change: transform;
+    }
+    .fullwidth-marquee-item {
+      width: 100vw;
+      height: 100%;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .fullwidth-marquee-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+      filter: blur(2px) brightness(0.85) saturate(1.1);
+      transform: scale(1.03);
+    }
+
+    /* Banner Panorámico Full Width (Sección Juegos) */
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.85s ease-in-out, visibility 0.85s ease-in-out;
+    }
+    .hero-slide.active {
+      opacity: 1;
+      visibility: visible;
+      z-index: 10;
+    }
+
+    /* Barra de progreso del slide */
+    @keyframes slideProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .progress-animate {
+      animation: slideProgress 4.5s linear forwards;
+    }
+
+    /* Ocultar scrollbar en fila de categorías */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animación modales */
+    .modal-enter {
+      animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-dorado/30 selection:text-petroleo">
+
+  <!-- HEADER FIJO CON LOGO OFICIAL -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-petroleo/10 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#inicio" class="flex items-center gap-3 group">
+        <img 
+          src="img/logo_ludaria.jpg" 
+          alt="Ludaria Juegos" 
+          class="h-12 sm:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+        />
+        <div class="hidden items-center gap-2 font-serif text-2xl font-bold text-petroleo">
+          <span>Ludaria</span>
+        </div>
+      </a>
+
+      <!-- Navegación Desktop -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-petroleo/80">
+        <a href="#inicio" class="hover:text-dorado transition-colors">Inicio</a>
+        <a href="#juegos" class="hover:text-dorado transition-colors">Juegos</a>
+        <a href="#catalogo" class="hover:text-dorado transition-colors">Catálogo</a>
+        <a href="#experiencias" class="hover:text-dorado transition-colors">Experiencias Lúdicas</a>
+        <a href="#contacto" class="hover:text-dorado transition-colors">Contacto</a>
+      </nav>
+
+      <!-- Acciones derecha -->
+      <div class="flex items-center gap-3">
+        <button 
+          onclick="toggleCart(true)" 
+          class="relative inline-flex items-center gap-2.5 bg-petroleo hover:bg-petroleoClaro text-crema px-4 py-2.5 rounded-full text-sm font-semibold transition-all shadow-sm hover:shadow cursor-pointer"
+          aria-label="Abrir Mi Mesa"
+        >
+          <svg class="w-4 h-4 text-dorado" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+          </svg>
+          <span class="hidden sm:inline">Mi Mesa</span>
+          <span id="cart-badge" class="bg-dorado text-petroleo text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+        </button>
+
+        <!-- Menú móvil -->
+        <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-petroleo hover:bg-arena" aria-label="Menú">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menú Desplegable Móvil -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-petroleo/10 px-4 py-4 space-y-3">
+      <a href="#inicio" onclick="toggleMobileMenu()" class="block text-sm font-semibold text-petroleo py-1">Inicio</a>
+      <a href="#juegos" onclick="toggleMobileMenu()" class="block text-sm font-semibold text-petroleo py-1">Juegos</a>
+      <a href="#catalogo" onclick="toggleMobileMenu()" class="block text-sm font-semibold text-petroleo py-1">Catálogo</a>
+      <a href="#experiencias" onclick="toggleMobileMenu()" class="block text-sm font-semibold text-petroleo py-1">Experiencias Lúdicas</a>
+      <a href="#contacto" onclick="toggleMobileMenu()" class="block text-sm font-semibold text-petroleo py-1">Contacto</a>
+    </div>
+  </header>
+
+  <!-- INICIO: CADA IMAGEN OCUPA EL 100% DEL ANCHO DE PANTALLA (100vw) CON SCROLL HORIZONTAL -->
+  <section id="inicio" class="relative w-full h-[84vh] min-h-[580px] max-h-[820px] bg-petroleo text-crema overflow-hidden flex items-center border-b border-dorado/30">
+    
+    <!-- Pista horizontal donde cada imagen ocupa 100vw de ancho -->
+    <div class="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
+      <div id="hero-marquee-track" class="fullwidth-marquee-track"></div>
+    </div>
+
+    <!-- Degradado focalizado para que las imágenes brillen en todo el ancho sin perder lectura -->
+    <div class="absolute inset-0 bg-gradient-to-r from-petroleo/95 via-petroleo/65 to-petroleo/20 pointer-events-none"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-petroleo/85 via-transparent to-petroleo/50 pointer-events-none"></div>
+
+    <!-- Contenido editorial superpuesto -->
+    <div class="relative z-20 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16">
+      <div class="max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-petroleo/85 border border-dorado/50 text-dorado text-xs font-bold uppercase tracking-widest mb-6 backdrop-blur-md shadow-lg">
+          <span class="w-2 h-2 rounded-full bg-dorado animate-pulse"></span>
+          <span>Editorial de Juegos de Autor • Montevideo</span>
+        </div>
+
+        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-crema leading-[1.08] tracking-tight drop-shadow">
+          Historias que cobran vida <span class="text-dorado italic font-medium">alrededor de la mesa.</span>
+        </h1>
+
+        <p class="mt-5 text-base sm:text-lg text-crema/95 leading-relaxed max-w-xl drop-shadow-sm">
+          En <strong class="text-crema font-semibold">Ludaria Juegos</strong> creamos experiencias lúdicas originales diseñadas para conectar personas: desde aventuras familiares y deducción social hasta desafíos tácticos y colaborativos.
+        </p>
+
+        <!-- Llamados a la acción -->
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+          <a href="#juegos"
+             class="bg-dorado hover:bg-dorado/90 text-petroleo font-bold text-sm sm:text-base px-7 py-3.5 rounded-full transition-all shadow-xl inline-flex items-center gap-2">
+            <span>Explorar Juegos</span>
+            <span>↓</span>
+          </a>
+          <a href="#catalogo"
+             class="bg-petroleo/80 hover:bg-petroleo text-crema border border-white/30 backdrop-blur-md font-semibold text-sm sm:text-base px-7 py-3.5 rounded-full transition-all shadow-lg">
+            Ver Catálogo Completo
+          </a>
+        </div>
+
+        <!-- Métricas de estudio -->
+        <div class="mt-10 pt-7 border-t border-white/20 grid grid-cols-3 gap-4 max-w-md">
+          <div>
+            <span class="font-serif text-2xl sm:text-3xl font-bold text-dorado block drop-shadow-xs">12</span>
+            <span class="text-xs text-crema/85 font-medium">Títulos originales</span>
+          </div>
+          <div class="border-x border-white/20 px-3">
+            <span class="font-serif text-2xl sm:text-3xl font-bold text-dorado block drop-shadow-xs">2 a 12</span>
+            <span class="text-xs text-crema/85 font-medium">Jugadores en mesa</span>
+          </div>
+          <div>
+            <span class="font-serif text-2xl sm:text-3xl font-bold text-dorado block drop-shadow-xs">3 a +18</span>
+            <span class="text-xs text-crema/85 font-medium">Años de edad</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN JUEGOS: BANNER PANORÁMICO FULL-WIDTH (100vw) CON CAMBIO AUTOMÁTICO -->
+  <section id="juegos" class="pt-14 sm:pt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-dorado">Vitrina Interactiva</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-petroleo mt-1">Nuestros Juegos</h2>
+      </div>
+      <p class="text-xs sm:text-sm text-petroleo/65">
+        Recorrido automático por cada título de nuestra colección
+      </p>
+    </div>
+
+    <div class="relative w-full h-[520px] sm:h-[580px] lg:h-[620px] bg-petroleo overflow-hidden select-none shadow-inner"
+         onmouseenter="pauseSlider()" onmouseleave="resumeSlider()">
+      
+      <!-- Contenedor de slides inyectados por JS -->
+      <div id="hero-slides-container" class="relative w-full h-full"></div>
+
+      <!-- Flechas de navegación -->
+      <button onclick="prevSlide()" aria-label="Juego anterior"
+              class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-petroleo/70 hover:bg-dorado text-white hover:text-petroleo border border-white/15 backdrop-blur-sm flex items-center justify-center transition-all cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </button>
+      <button onclick="nextSlide()" aria-label="Siguiente juego"
+              class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-petroleo/70 hover:bg-dorado text-white hover:text-petroleo border border-white/15 backdrop-blur-sm flex items-center justify-center transition-all cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+
+      <!-- Indicadores inferiores (puntos) -->
+      <div id="hero-dots" class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-petroleo/60 backdrop-blur-sm border border-white/10"></div>
+
+      <!-- Barra de progreso de transición automática -->
+      <div class="absolute bottom-0 left-0 right-0 h-1 bg-white/10 z-20">
+        <div id="hero-progress" class="h-full bg-dorado"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN CATÁLOGO DE JUEGOS -->
+  <section id="catalogo" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+    <!-- Encabezado de sección -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-dorado">Desarrollo y Diseño Exclusivo</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-petroleo mt-1">Catálogo Ludaria</h2>
+      </div>
+      <p class="text-sm text-petroleo/70 max-w-md">
+        Filtrá por género o buscá por nombre. Hacé clic en cualquier juego para abrir su ficha técnica completa o sumarlo a tu selección.
+      </p>
+    </div>
+
+    <!-- BARRA DE BÚSQUEDA Y CATEGORÍAS EN UNA SOLA LÍNEA -->
+    <div class="bg-white/80 backdrop-blur-sm border border-petroleo/10 rounded-2xl p-3 sm:p-4 mb-10 shadow-sm">
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+        <!-- Buscador -->
+        <div class="relative w-full lg:w-72 shrink-0">
+          <svg class="w-4 h-4 text-petroleo/40 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+          </svg>
+          <input 
+            id="search-input" 
+            type="text" 
+            placeholder="Buscar juego..." 
+            oninput="filterGames()"
+            class="w-full pl-10 pr-4 py-2 rounded-xl bg-crema/70 border border-petroleo/10 text-sm text-petroleo placeholder:text-petroleo/40 focus:outline-none focus:border-dorado"
+          />
+        </div>
+
+        <!-- Botones de Categoría en una sola línea -->
+        <div id="category-buttons" class="flex items-center gap-2 flex-nowrap overflow-x-auto no-scrollbar py-0.5">
+          <button onclick="setCategory('Todos')" data-cat="Todos" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-petroleo text-crema shadow-sm cursor-pointer">
+            Todos (12)
+          </button>
+          <button onclick="setCategory('Estrategia')" data-cat="Estrategia" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-crema text-petroleo/80 hover:bg-arena cursor-pointer">
+            Estrategia
+          </button>
+          <button onclick="setCategory('Familiar / Infantil')" data-cat="Familiar / Infantil" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-crema text-petroleo/80 hover:bg-arena cursor-pointer">
+            Familiar / Infantil
+          </button>
+          <button onclick="setCategory('Party / Deducción')" data-cat="Party / Deducción" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-crema text-petroleo/80 hover:bg-arena cursor-pointer">
+            Party / Deducción
+          </button>
+          <button onclick="setCategory('Colaborativo')" data-cat="Colaborativo" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-crema text-petroleo/80 hover:bg-arena cursor-pointer">
+            Colaborativo
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grilla de Juegos -->
+    <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-7"></div>
+
+    <!-- Estado vacío si no hay resultados -->
+    <div id="empty-state" class="hidden text-center py-16 bg-white/60 rounded-3xl border border-petroleo/10">
+      <p class="font-serif text-xl text-petroleo mb-2">No encontramos juegos con ese criterio</p>
+      <p class="text-sm text-petroleo/60 mb-4">Probá limpiar el buscador o seleccionar otra categoría.</p>
+      <button onclick="resetFilters()" class="px-5 py-2.5 rounded-full bg-petroleo text-crema text-sm font-semibold hover:bg-petroleoClaro transition-colors cursor-pointer">
+        Ver todos los juegos
+      </button>
+    </div>
+  </section>
+
+  <!-- SECCIÓN EXPERIENCIAS LÚDICAS (TARJETAS CLICKEABLES CON MODAL) -->
+  <section id="experiencias" class="bg-arena/70 border-y border-petroleo/10 py-16 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-dorado">Filosofía de Estudio</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-petroleo mt-1">Experiencias Lúdicas</h2>
+        <p class="text-sm text-petroleo/75 mt-3">
+          Cada título nace en nuestra mesa de diseño en Montevideo. Hacé clic en cada pilar para conocer cómo concebimos y desarrollamos nuestros juegos.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+        <!-- Tarjeta 1 -->
+        <article onclick="openExperienceModal('identidad')"
+                 class="group bg-white rounded-3xl p-7 border border-petroleo/10 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-petroleo text-dorado flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+              </svg>
+            </div>
+            <h3 class="font-serif text-xl font-bold text-petroleo mb-2 group-hover:text-dorado transition-colors">Diseño con Identidad</h3>
+            <p class="text-sm text-petroleo/75 leading-relaxed">
+              Reglas claras, ritmo ágil y mecánicas originales que mantienen a toda la mesa conectada sin tiempos muertos.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-petroleo/10 flex items-center justify-between text-xs font-bold text-petroleo group-hover:text-dorado transition-colors">
+            <span>Explorar proceso creativo</span>
+            <span class="text-base transition-transform group-hover:translate-x-1">→</span>
+          </div>
+        </article>
+
+        <!-- Tarjeta 2 -->
+        <article onclick="openExperienceModal('materiales')"
+                 class="group bg-white rounded-3xl p-7 border border-petroleo/10 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-petroleo text-dorado flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+              </svg>
+            </div>
+            <h3 class="font-serif text-xl font-bold text-petroleo mb-2 group-hover:text-dorado transition-colors">Arte y Materiales</h3>
+            <p class="text-sm text-petroleo/75 leading-relaxed">
+              Tableros ilustrados, cartas con acabados cuidados y componentes de cartón troquelado pensados para disfrutar partida tras partida.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-petroleo/10 flex items-center justify-between text-xs font-bold text-petroleo group-hover:text-dorado transition-colors">
+            <span>Ver estándares de edición</span>
+            <span class="text-base transition-transform group-hover:translate-x-1">→</span>
+          </div>
+        </article>
+
+        <!-- Tarjeta 3 -->
+        <article onclick="openExperienceModal('mesa')"
+                 class="group bg-white rounded-3xl p-7 border border-petroleo/10 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-petroleo text-dorado flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+              </svg>
+            </div>
+            <h3 class="font-serif text-xl font-bold text-petroleo mb-2 group-hover:text-dorado transition-colors">Para Toda la Mesa</h3>
+            <p class="text-sm text-petroleo/75 leading-relaxed">
+              Desde aventuras infantiles desde los 3 años hasta desafíos tácticos y de deducción para grupos de hasta 12 jugadores.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-petroleo/10 flex items-center justify-between text-xs font-bold text-petroleo group-hover:text-dorado transition-colors">
+            <span>Descubrir formatos de grupo</span>
+            <span class="text-base transition-transform group-hover:translate-x-1">→</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="contacto" class="bg-petroleo text-crema pt-14 pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-white/10">
+        <div>
+          <div class="bg-white inline-block px-3.5 py-2 rounded-xl mb-4">
+            <img src="img/logo_ludaria.jpg" alt="Ludaria Juegos" class="h-10 w-auto object-contain" />
+          </div>
+          <p class="text-sm text-crema/75 leading-relaxed max-w-xs">
+            Desarrollo y diseño exclusivo de juegos de mesa en Montevideo, Uruguay. Creando historias alrededor de cada tablero.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-serif text-lg font-bold text-dorado mb-3">Navegación</h4>
+          <ul class="space-y-2 text-sm text-crema/80">
+            <li><a href="#inicio" class="hover:text-dorado transition-colors">Inicio</a></li>
+            <li><a href="#juegos" class="hover:text-dorado transition-colors">Juegos</a></li>
+            <li><a href="#catalogo" class="hover:text-dorado transition-colors">Catálogo de Juegos</a></li>
+            <li><a href="#experiencias" class="hover:text-dorado transition-colors">Experiencias Lúdicas</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-serif text-lg font-bold text-dorado mb-3">Contacto y Preventa</h4>
+          <p class="text-sm text-crema/75 mb-4">
+            ¿Querés consultar por disponibilidad, fechas de lanzamiento o probar nuestros prototipos en Montevideo?
+          </p>
+          <button onclick="toggleCart(true)" class="inline-flex items-center gap-2 bg-dorado hover:bg-dorado/90 text-petroleo font-bold text-sm px-5 py-2.5 rounded-full transition-colors cursor-pointer">
+            Abrir Mi Selección
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-crema/50 gap-2">
+        <p>© 2026 Ludaria Juegos — Experiencias Lúdicas. Todos los derechos reservados.</p>
+        <p>Montevideo, Uruguay</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL FICHA TÉCNICA DE JUEGO (USA LA MISMA IMAGEN DEL CATÁLOGO) -->
+  <div id="game-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-petroleo/75 backdrop-blur-sm" onclick="closeGameModal(event)">
+    <div class="modal-enter bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-petroleo/10" onclick="event.stopPropagation()">
+      <div class="grid grid-cols-1 md:grid-cols-2">
+        <!-- Imagen vertical del catálogo -->
+        <div class="bg-petroleo flex items-center justify-center p-4 sm:p-6">
+          <img id="modal-img" src="" alt="" class="w-full max-h-[480px] object-contain rounded-2xl shadow-lg" />
+        </div>
+
+        <!-- Información técnica -->
+        <div class="p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-4 mb-3">
+              <div id="modal-categories" class="flex flex-wrap gap-1.5"></div>
+              <button onclick="closeGameModal()" class="p-1.5 rounded-full hover:bg-arena text-petroleo/60 hover:text-petroleo cursor-pointer" aria-label="Cerrar">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+
+            <h3 id="modal-title" class="font-serif text-2xl sm:text-3xl font-bold text-petroleo"></h3>
+            <p id="modal-subtitle" class="text-sm font-semibold text-dorado mt-1"></p>
+
+            <!-- Datos clave -->
+            <div class="grid grid-cols-3 gap-2.5 my-5 p-3.5 rounded-2xl bg-crema border border-petroleo/10 text-center">
+              <div>
+                <span class="block text-[11px] uppercase tracking-wider text-petroleo/55 font-semibold">Jugadores</span>
+                <span id="modal-players" class="text-sm font-bold text-petroleo mt-0.5 block"></span>
+              </div>
+              <div class="border-x border-petroleo/10">
+                <span class="block text-[11px] uppercase tracking-wider text-petroleo/55 font-semibold">Edad</span>
+                <span id="modal-age" class="text-sm font-bold text-petroleo mt-0.5 block"></span>
+              </div>
+              <div>
+                <span class="block text-[11px] uppercase tracking-wider text-petroleo/55 font-semibold">Duración</span>
+                <span id="modal-duration" class="text-sm font-bold text-petroleo mt-0.5 block"></span>
+              </div>
+            </div>
+
+            <p id="modal-desc" class="text-sm text-petroleo/80 leading-relaxed mb-5"></p>
+
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-petroleo mb-2">Componentes y Mecánicas</h4>
+              <ul id="modal-components" class="space-y-1.5 text-sm text-petroleo/75"></ul>
+            </div>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-petroleo/10 flex flex-col sm:flex-row gap-3">
+            <button id="modal-add-btn" class="flex-1 bg-petroleo hover:bg-petroleoClaro text-crema font-semibold py-3 px-5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4 text-dorado" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+              </svg>
+              Sumar a Mi Mesa
+            </button>
+            <button onclick="closeGameModal()" class="px-5 py-3 rounded-xl border border-petroleo/15 text-sm font-semibold text-petroleo hover:bg-arena transition-colors cursor-pointer">
+              Seguir explorando
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE EXPERIENCIAS LÚDICAS -->
+  <div id="experience-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-petroleo/75 backdrop-blur-sm" onclick="closeExperienceModal(event)">
+    <div class="modal-enter bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-petroleo/10 p-6 sm:p-9" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <span id="exp-modal-tag" class="text-xs font-bold uppercase tracking-widest text-dorado"></span>
+          <h3 id="exp-modal-title" class="font-serif text-2xl sm:text-3xl font-bold text-petroleo mt-1"></h3>
+        </div>
+        <button onclick="closeExperienceModal()" class="p-2 rounded-full hover:bg-arena text-petroleo/60 hover:text-petroleo cursor-pointer" aria-label="Cerrar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <p id="exp-modal-lead" class="text-base font-medium text-petroleo/90 leading-relaxed mb-5 pb-5 border-b border-petroleo/10"></p>
+
+      <div id="exp-modal-body" class="space-y-4 text-sm text-petroleo/80 leading-relaxed"></div>
+
+      <div class="mt-6 p-4 rounded-2xl bg-crema border border-petroleo/10">
+        <span class="block text-xs font-bold uppercase tracking-wider text-petroleo mb-2">Claves en nuestros juegos</span>
+        <ul id="exp-modal-highlights" class="space-y-2 text-sm text-petroleo/80"></ul>
+      </div>
+
+      <div class="mt-7 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <a href="#catalogo" onclick="closeExperienceModal()" class="w-full sm:w-auto text-center bg-petroleo hover:bg-petroleoClaro text-crema font-semibold text-sm px-6 py-3 rounded-xl transition-colors">
+          Ver catálogo de juegos
+        </a>
+        <button onclick="closeExperienceModal()" class="w-full sm:w-auto px-5 py-3 rounded-xl border border-petroleo/15 text-sm font-semibold text-petroleo hover:bg-arena transition-colors cursor-pointer">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER LATERAL "MI MESA" (LISTA DE INTERÉS / CONSULTA SIN PRECIOS) -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-petroleo/60 backdrop-blur-xs" onclick="toggleCart(false)"></div>
+    <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-crema shadow-2xl flex flex-col border-l border-petroleo/10">
+      <!-- Header Drawer -->
+      <div class="p-6 bg-white border-b border-petroleo/10 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-xl font-bold text-petroleo">Mi Mesa Ludaria</h3>
+          <p class="text-xs text-petroleo/60 mt-0.5">Armá tu selección de juegos para consultar disponibilidad</p>
+        </div>
+        <button onclick="toggleCart(false)" class="p-2 rounded-full hover:bg-arena text-petroleo cursor-pointer" aria-label="Cerrar panel">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Lista de items -->
+      <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+
+      <!-- Footer Drawer -->
+      <div id="cart-footer" class="p-6 bg-white border-t border-petroleo/10 space-y-4">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-petroleo/70 font-medium">Juegos seleccionados:</span>
+          <span id="cart-total-count" class="font-bold text-petroleo">0 unidades</span>
+        </div>
+
+        <button onclick="sendWhatsAppInquiry()" class="w-full bg-petroleo hover:bg-petroleoClaro text-crema font-bold py-3.5 px-5 rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer">
+          <span>Consultar selección por WhatsApp</span>
+          <span>→</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIÓN -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-petroleo text-crema px-5 py-3 rounded-2xl shadow-xl border border-dorado/30 text-sm font-medium flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-dorado"></span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    // CATÁLOGO COMPLETO DE 12 JUEGOS
+    const GAMES = [
+      {
+        id: 'aegis-7',
+        title: 'AEGIS-7',
+        subtitle: 'Protocolo de Supervivencia Espacial',
+        categories: ['Estrategia', 'Colaborativo'],
+        players: 'Hasta 6',
+        age: '+16 años',
+        duration: '60 - 120 min',
+        image: 'img/AEGIS-7.jpg',
+        bannerImage: 'img/banner_AEGIS-7.jpg',
+        description: 'La estación orbital AEGIS-7 sufre fallas críticas en el núcleo. Cada tripulante cuenta con habilidades únicas para trabajar en equipo, contener brechas, gestionar energía y sobrevivir antes del colapso.',
+        components: [
+          'Tablero táctico de cartón de sectores de la estación',
+          'Cartas de tripulación con salud física y mental',
+          'Mazo de eventos de inestabilidad y recursos',
+          'Fichas troqueladas de brechas, sabotaje y energía'
+        ]
+      },
+      {
+        id: 'aislados',
+        title: 'Aislados',
+        subtitle: 'Decisiones bajo presión',
+        categories: ['Colaborativo'],
+        players: 'Hasta 6',
+        age: '+10 años',
+        duration: '60 - 120 min',
+        image: 'img/ailados.jpg',
+        bannerImage: 'img/banner_ailados.jpg',
+        description: 'Un juego colaborativo de supervivencia donde deberán administrar comida, agua y refugio mientras toman decisiones difíciles en un entorno hostil.',
+        components: [
+          'Tablero de cartón de zonas de exploración y refugio',
+          '6 cartas de personaje con medidores individuales',
+          'Cartas de suministros y eventos de zona',
+          'Boletos de estado y guía de supervivencia'
+        ]
+      },
+      {
+        id: 'bosque-encantado',
+        title: 'Bosque Encantado',
+        subtitle: 'La memoria te ayudará a avanzar',
+        categories: ['Familiar / Infantil'],
+        players: 'Hasta 4',
+        age: '3 a 6 años',
+        duration: '20 - 30 min',
+        image: 'img/bosque encantado.jpg',
+        bannerImage: 'img/banner_bosque encantado.jpg',
+        description: 'Una aventura mágica pensada para los más pequeños. Recorré los senderos del bosque recordando dónde se esconden las pociones, gemas y flores encantadas.',
+        components: [
+          'Tablero ilustrado de cartón del sendero del bosque',
+          '4 personajes de cartón troquelado con peana',
+          'Losetas ilustradas de memoria mágica',
+          'Reglas simples para primeras partidas en familia'
+        ]
+      },
+      {
+        id: 'el-letrazo',
+        title: 'El Letrazo',
+        subtitle: 'Improvisación con todas las letras',
+        categories: ['Party / Deducción'],
+        players: '4 a 8',
+        age: '+12 años',
+        duration: '30 - 45 min',
+        image: 'img/El Letrazo_ Noche de Juegos.jpg',
+        bannerImage: 'img/banner_El Letrazo_ Noche de Juegos.jpg',
+        description: 'Combiná frases disparatadas y respondé a toda velocidad usando la letra exacta del tablero antes de que cambien las tarjetas.',
+        components: [
+          'Tablero circular de cartón con abecedario completo',
+          '3 mazos de construcción de consignas',
+          'Cartas especiales de cambio de letras y tarjetas',
+          'Dado y fichas de cartón de colores'
+        ]
+      },
+      {
+        id: 'el-sindicato',
+        title: 'El Sindicato',
+        subtitle: 'Sicarios de Élite',
+        categories: ['Estrategia'],
+        players: 'Hasta 6',
+        age: '+18 años',
+        duration: '60 - 90 min',
+        image: 'img/El Sindicato.jpg',
+        bannerImage: 'img/banner_El Sindicato.jpg',
+        description: 'Movete por las sombras de la ciudad nocturna cumpliendo contratos de alto riesgo, evitando el calor policial y superando a tus rivales.',
+        components: [
+          'Tablero panorámico de cartón de ciudad nocturna',
+          '6 especialistas con habilidades exclusivas',
+          'Mazos de contratos, equipamiento y ubicaciones',
+          'Billetes del sindicato y dados tácticos'
+        ]
+      },
+      {
+        id: 'mansion-embrujada',
+        title: 'Escape de la Mansión Embrujada',
+        subtitle: 'Una aventura de misterio',
+        categories: ['Familiar / Infantil'],
+        players: 'Hasta 4',
+        age: '8 a 12 años',
+        duration: '30 - 45 min',
+        image: 'img/escape de la mansion embrujada.jpg',
+        bannerImage: 'img/banner_escape de la mansion embrujada.jpg',
+        description: 'Explorá las habitaciones de una antigua mansión, resolvé acertijos de fortuna y habilidad y encontrá la llave maestra para escapar a tiempo.',
+        components: [
+          'Tablero desplegable de cartón de 3 pisos de la mansión',
+          '4 exploradores infantiles de cartón troquelado',
+          'Mazos de Misterio, Fortuna y Habilidad',
+          'Cartas de objetos y Llave de Escape'
+        ]
+      },
+      {
+        id: 'exploradores-piramide',
+        title: 'Exploradores en Carreras',
+        subtitle: 'La Pirámide en la Selva',
+        categories: ['Estrategia'],
+        players: '2 a 6',
+        age: '+8 años',
+        duration: '30 - 60 min',
+        image: 'img/Exploradores en carretera_ la pirámide en la selva (1).jpg',
+        bannerImage: 'img/banner_Exploradores en carretera_ la pirámide en la selva (1).jpg',
+        description: 'Competí por escalar la pirámide ancestral esquivando trampas ocultas, bloques de piedra y aprovechando la habilidad única de tu explorador.',
+        components: [
+          'Tablero piramidal de cartón de ascenso por niveles',
+          '6 fichas de exploradores de cartón con poderes únicos',
+          'Mazo de 60 cartas hexagonales de movimiento y acción',
+          'Fichas troqueladas de bloqueo y trampas de selva'
+        ]
+      },
+      {
+        id: 'giro-astral',
+        title: 'Giro Astral',
+        subtitle: 'El juego del horóscopo',
+        categories: ['Party / Deducción'],
+        players: 'Hasta 12',
+        age: '+12 años',
+        duration: '60 min',
+        image: 'img/Giro Astral_ El juego del horóscopo.jpg',
+        bannerImage: 'img/banner_Giro Astral_ El juego del horóscopo.jpg',
+        description: 'Un juego zodiacal de 12 turnos donde el Sol y la Luna giran sobre la rueda astral alterando los planos de Afectos, Economía y Salud.',
+        components: [
+          'Tablero zodiacal de cartón con anillos móviles del Sol y la Luna',
+          'Tablas de ascendentes y fichas troqueladas de equilibrio',
+          'Mazo astral con cartas de Eclipse',
+          'Planillas de puntuación para hasta 12 jugadores'
+        ]
+      },
+      {
+        id: 'gerente-deportivo',
+        title: 'Gerente Deportivo',
+        subtitle: 'Un club en tus manos',
+        categories: ['Estrategia'],
+        players: 'Hasta 10',
+        age: '+12 años',
+        duration: '60 - 90 min',
+        image: 'img/Juego de mesa en estadio iluminado.jpg',
+        bannerImage: 'img/banner_Juego de mesa en estadio iluminado.jpg',
+        description: 'Dirigí tu propio club de fútbol: armá el plantel, equilibrá defensa y ataque, negociá patrocinadores y ganate el apoyo de la hinchada.',
+        components: [
+          'Tablero central de cartón de estadio y calendario de liga',
+          'Tableros individuales de gestión de club',
+          'Cartas de futbolistas, tácticas y patrocinadores',
+          'Billetes de presupuesto y dados de partido'
+        ]
+      },
+      {
+        id: 'sala-de-emergencias',
+        title: 'Sala de Emergencias',
+        subtitle: 'Un juego colaborativo de supervivencia',
+        categories: ['Colaborativo'],
+        players: 'Hasta 6',
+        age: '+10 años',
+        duration: '60 - 120 min',
+        image: 'img/Sala de Emergencias_ Juego Colaborativo.jpg',
+        bannerImage: 'img/Sala de Emergencias_ Juego Colaborativo banner.jpg',
+        description: 'Coordiná un equipo médico de guardia frente a una ola de urgencias. Cada especialidad es clave para estabilizar pacientes y salvar vidas bajo reloj.',
+        components: [
+          'Tablero de cartón de hospital con salas de guardia y UCI',
+          'Cartas de especialistas médicos con roles únicos',
+          'Fichas troqueladas de pacientes, diagnósticos y tratamientos',
+          'Marcadores de insumos y turnos de guardia'
+        ]
+      },
+      {
+        id: 'mafia-noches',
+        title: 'Mafia: Noches de Crimen',
+        subtitle: 'La mejor defensa es un buen argumento',
+        categories: ['Party / Deducción'],
+        players: 'Mínimo 6',
+        age: '+15 años',
+        duration: '+60 min',
+        image: 'img/mafia.jpg',
+        bannerImage: 'img/banner_mafia.jpg',
+        description: 'En la noche el crimen despierta y durante el día nadie está a salvo. Debatí, negociá fianzas y descubrí quién miente antes de que caiga la ciudad.',
+        components: [
+          'Tablero de cartón de Morgue, Cárcel y Banco',
+          '20 cartas de rol secreto y 4 cartas extra',
+          'Billetes de fianza y talonarios de seguimiento',
+          'Guía completa para el narrador'
+        ]
+      },
+      {
+        id: 'ludo-vikingo',
+        title: 'Ludo Vikingo',
+        subtitle: 'Travesía en el fiordo nevado',
+        categories: ['Familiar / Infantil'],
+        players: 'Hasta 4',
+        age: '8 a 12 años',
+        duration: '30 - 45 min',
+        image: 'img/Ludo Vikingo en el fiordo nevado.jpg',
+        bannerImage: 'img/banner_Ludo Vikingo en el fiordo nevado.jpg',
+        description: 'El clásico recorrido renovado con drakkars vikingos, runas del destino, duelos de honor y tormentas en los fiordos del norte.',
+        components: [
+          'Tablero rúnico de cartón ilustrado',
+          '4 flotas de barcos vikingos troquelados con base',
+          'Mazos de Duelo de Honor, Clima y Tributo',
+          'Ruletas rúnicas y fichas de puntuación de cartón'
+        ]
+      }
+    ];
+
+    // CONTENIDO DE LOS MODALES DE EXPERIENCIAS LÚDICAS
+    const EXPERIENCES = {
+      identidad: {
+        tag: 'Pilar I — Diseño de Autor',
+        title: 'Diseño con Identidad',
+        lead: 'En Ludaria diseñamos cada juego desde cero, priorizando la interacción constante entre quienes comparten la mesa.',
+        paragraphs: [
+          'Evitamos las reglas innecesariamente complejas o los turnos eternos donde los jugadores miran el celular esperando que les vuelva a tocar. Cada mecánica se testea en partidas reales en Montevideo hasta lograr un flujo natural y atrapante.',
+          'Buscamos temáticas diversas —desde la gestión deportiva y la supervivencia espacial hasta el horóscopo o los juegos familiares— para que cada caja tenga personalidad propia y no repita fórmulas.'
+        ],
+        highlights: [
+          'Reglamentos claros y estructurados para aprender en pocos minutos.',
+          'Interacción continua entre jugadores incluso fuera de su turno.',
+          'Prototipos probados y ajustados en mesas reales antes de su edición.'
+        ]
+      },
+      materiales: {
+        tag: 'Pilar II — Producción y Estética',
+        title: 'Arte y Materiales',
+        lead: 'Creemos que abrir una caja de juegos de mesa debe ser una experiencia sensorial desde el primer vistazo.',
+        paragraphs: [
+          'Cada tablero, carta y ficha está ilustrado con una dirección artística acorde a su universo: tonos cálidos y rúnicos en Ludo Vikingo, estética nocturna en El Sindicato o ilustraciones luminosas y amigables en Bosque Encantado.',
+          'Trabajamos con tableros de cartón de alto gramaje, cartas con acabados resistentes y fichas troqueladas diseñadas para una lectura clara sobre la mesa.'
+        ],
+        highlights: [
+          'Iconografía clara con información rápida de jugadores, edad y duración.',
+          'Componentes de cartón troquelado, tableros desplegables, cartas y dados.',
+          'Diseño gráfico integral desarrollado exclusivamente por el equipo Ludaria.'
+        ]
+      },
+      mesa: {
+        tag: 'Pilar III — Comunidad y Encuentro',
+        title: 'Para Toda la Mesa',
+        lead: 'Un catálogo pensado para acompañar distintas edades, tamaños de grupo y momentos de reunión.',
+        paragraphs: [
+          'Sabemos que no todas las juntadas son iguales. Por eso desarrollamos juegos rápidos de 20 minutos para jugar con niños desde los 3 años, propuestas colaborativas donde todos ganan o pierden juntos, y juegos sociales de hasta 12 personas.',
+          'Nuestro objetivo es ofrecer siempre una excusa perfecta para apagar las pantallas y compartir una buena historia alrededor de la mesa.'
+        ],
+        highlights: [
+          'Línea infantil y familiar accesible desde los 3 años.',
+          'Juegos colaborativos y de estrategia táctica de 60 a 120 minutos.',
+          'Títulos sociales y de deducción ideales para grupos grandes (hasta 12 jugadores).'
+        ]
+      }
+    };
+
+    // ESTADO DE LA APLICACIÓN
+    let currentSlide = 0;
+    let slideInterval = null;
+    let isPaused = false;
+    let selectedCategory = 'Todos';
+    let cart = JSON.parse(localStorage.getItem('ludaria_selection') || '[]');
+
+    function getBannerAsset(game) {
+      return game.bannerImage || game.image;
+    }
+
+    // INICIALIZACIÓN DEL INICIO FULL-WIDTH (100vw POR IMAGEN)
+    function initHeroMarquee() {
+      const track = document.getElementById('hero-marquee-track');
+      if (!track) return;
+      const repeated = [...GAMES, ...GAMES];
+      track.innerHTML = repeated.map(game => `
+        <div class="fullwidth-marquee-item">
+          <img src="${getBannerAsset(game)}" alt="${game.title}" />
+        </div>
+      `).join('');
+    }
+
+    // INICIALIZACIÓN DEL BANNER PANORÁMICO (SECCIÓN JUEGOS)
+    function initHeroBanner() {
+      const container = document.getElementById('hero-slides-container');
+      const dotsContainer = document.getElementById('hero-dots');
+
+      container.innerHTML = GAMES.map((game, index) => {
+        const visualSrc = getBannerAsset(game);
+        return `
+        <div class="hero-slide ${index === 0 ? 'active' : ''}" data-index="${index}">
+          <!-- Fondo panorámico a ancho completo -->
+          <div class="absolute inset-0 bg-cover bg-center scale-105 opacity-45 transition-transform duration-1000"
+               style="background-image: url('${visualSrc}')"></div>
+          <div class="absolute inset-0 bg-gradient-to-r from-petroleo via-petroleo/88 to-petroleo/55"></div>
+
+          <!-- Contenido centrado -->
+          <div class="relative z-10 max-w-7xl mx-auto h-full px-6 sm:px-12 lg:px-16 flex flex-col md:flex-row items-center justify-center md:justify-between gap-6 sm:gap-10 py-10">
+            <!-- Texto izquierda -->
+            <div class="max-w-xl text-center md:text-left order-2 md:order-1">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-dorado/20 border border-dorado/40 text-dorado text-xs font-bold uppercase tracking-wider mb-3">
+                <span>${game.categories.join(' • ')}</span>
+                <span>•</span>
+                <span>${game.players} jug.</span>
+              </div>
+              <h3 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-crema leading-tight">
+                ${game.title}
+              </h3>
+              <p class="text-dorado font-semibold text-base sm:text-lg mt-1.5">
+                ${game.subtitle}
+              </p>
+              <p class="hidden sm:block text-crema/80 text-sm sm:text-base mt-3 leading-relaxed line-clamp-3">
+                ${game.description}
+              </p>
+
+              <div class="mt-6 flex flex-wrap items-center justify-center md:justify-start gap-3">
+                <button onclick="openGameModal('${game.id}')"
+                        class="bg-dorado hover:bg-dorado/90 text-petroleo font-bold text-sm px-6 py-3 rounded-full transition-all shadow-lg cursor-pointer">
+                  Ver ficha técnica
+                </button>
+                <button onclick="addToCart('${game.id}')"
+                        class="bg-white/10 hover:bg-white/20 text-crema border border-white/20 font-semibold text-sm px-5 py-3 rounded-full transition-all cursor-pointer">
+                  + Sumar a Mi Mesa
+                </button>
+              </div>
+            </div>
+
+            <!-- Imagen destacada derecha -->
+            <div class="order-1 md:order-2 shrink-0">
+              <div onclick="openGameModal('${game.id}')" class="cursor-pointer group relative">
+                <img src="${visualSrc}" alt="${game.title}"
+                     class="h-48 sm:h-72 lg:h-[420px] w-auto max-w-[340px] sm:max-w-[520px] object-cover rounded-2xl shadow-2xl border border-white/15 transition-transform duration-500 group-hover:scale-[1.03]" />
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      }).join('');
+
+      dotsContainer.innerHTML = GAMES.map((game, index) => `
+        <button onclick="goToSlide(${index})" aria-label="Ir a ${game.title}"
+                class="hero-dot h-2 rounded-full transition-all cursor-pointer ${index === 0 ? 'w-6 bg-dorado' : 'w-2 bg-white/40 hover:bg-white/70'}">
+        </button>
+      `).join('');
+
+      startSlider();
+    }
+
+    function updateSlideUI() {
+      const slides = document.querySelectorAll('.hero-slide');
+      const dots = document.querySelectorAll('.hero-dot');
+
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === currentSlide);
+      });
+
+      dots.forEach((dot, i) => {
+        if (i === currentSlide) {
+          dot.className = 'hero-dot h-2 w-6 rounded-full bg-dorado transition-all cursor-pointer';
+        } else {
+          dot.className = 'hero-dot h-2 w-2 rounded-full bg-white/40 hover:bg-white/70 transition-all cursor-pointer';
+        }
+      });
+
+      resetProgressBar();
+    }
+
+    function resetProgressBar() {
+      const bar = document.getElementById('hero-progress');
+      if (!bar) return;
+      bar.classList.remove('progress-animate');
+      void bar.offsetWidth;
+      if (!isPaused) {
+        bar.classList.add('progress-animate');
+      }
+    }
+
+    function nextSlide() {
+      currentSlide = (currentSlide + 1) % GAMES.length;
+      updateSlideUI();
+    }
+
+    function prevSlide() {
+      currentSlide = (currentSlide - 1 + GAMES.length) % GAMES.length;
+      updateSlideUI();
+    }
+
+    function goToSlide(index) {
+      currentSlide = index;
+      updateSlideUI();
+      if (!isPaused) {
+        clearInterval(slideInterval);
+        slideInterval = setInterval(nextSlide, 4500);
+      }
+    }
+
+    function startSlider() {
+      clearInterval(slideInterval);
+      resetProgressBar();
+      slideInterval = setInterval(nextSlide, 4500);
+    }
+
+    function pauseSlider() {
+      isPaused = true;
+      clearInterval(slideInterval);
+      const bar = document.getElementById('hero-progress');
+      if (bar) bar.classList.remove('progress-animate');
+    }
+
+    function resumeSlider() {
+      isPaused = false;
+      startSlider();
+    }
+
+    // RENDERIZADO DE GALERÍA / CATÁLOGO (SIN PRECIOS)
+    function renderGames(list) {
+      const grid = document.getElementById('games-grid');
+      const empty = document.getElementById('empty-state');
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = list.map(game => `
+        <article class="group bg-white rounded-3xl overflow-hidden border border-petroleo/10 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col">
+          <!-- Imagen -->
+          <div onclick="openGameModal('${game.id}')" class="relative bg-petroleo aspect-[4/5] overflow-hidden cursor-pointer">
+            <img src="${game.image}" alt="${game.title}" loading="lazy"
+                 class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
+            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+              ${game.categories.map(cat => `
+                <span class="px-3 py-1 rounded-full bg-petroleo/85 backdrop-blur-xs text-dorado text-[11px] font-bold uppercase tracking-wider border border-white/10">
+                  ${cat}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Cuerpo -->
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 onclick="openGameModal('${game.id}')" class="font-serif text-xl font-bold text-petroleo group-hover:text-dorado transition-colors cursor-pointer">
+                ${game.title}
+              </h3>
+              <p class="text-xs font-medium text-petroleo/60 mt-0.5">${game.subtitle}</p>
+
+              <!-- Badges técnicos -->
+              <div class="flex flex-wrap items-center gap-2 mt-3.5 text-xs text-petroleo/75 font-medium">
+                <span class="px-2.5 py-1 rounded-lg bg-crema border border-petroleo/10">${game.players} jug.</span>
+                <span class="px-2.5 py-1 rounded-lg bg-crema border border-petroleo/10">${game.age}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-crema border border-petroleo/10">${game.duration}</span>
+              </div>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="mt-5 pt-4 border-t border-petroleo/10 flex items-center gap-2">
+              <button onclick="openGameModal('${game.id}')"
+                      class="flex-1 py-2.5 px-3 rounded-xl border border-petroleo/15 text-xs font-bold text-petroleo hover:bg-arena transition-colors cursor-pointer">
+                Ficha técnica
+              </button>
+              <button onclick="addToCart('${game.id}')"
+                      class="py-2.5 px-3.5 rounded-xl bg-petroleo hover:bg-petroleoClaro text-crema text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
+                      title="Sumar a Mi Mesa">
+                <svg class="w-3.5 h-3.5 text-dorado" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
+                <span>Sumar</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // FILTROS POR CATEGORÍA Y BÚSQUEDA
+    function setCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-petroleo text-crema shadow-sm cursor-pointer';
+        } else {
+          btn.className = 'cat-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-crema text-petroleo/80 hover:bg-arena cursor-pointer';
+        }
+      });
+      filterGames();
+    }
+
+    function filterGames() {
+      const query = document.getElementById('search-input').value.toLowerCase().trim();
+      const filtered = GAMES.filter(game => {
+        const matchesCat = selectedCategory === 'Todos' || game.categories.includes(selectedCategory);
+        const matchesText = game.title.toLowerCase().includes(query) ||
+                            game.subtitle.toLowerCase().includes(query) ||
+                            game.description.toLowerCase().includes(query);
+        return matchesCat && matchesText;
+      });
+      renderGames(filtered);
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      setCategory('Todos');
+    }
+
+    // MODAL DE FICHA TÉCNICA DE JUEGO (USA LA MISMA IMAGEN DEL CATÁLOGO)
+    function openGameModal(gameId) {
+      const game = GAMES.find(g => g.id === gameId);
+      if (!game) return;
+
+      document.getElementById('modal-img').src = game.image;
+      document.getElementById('modal-img').alt = game.title;
+      document.getElementById('modal-categories').innerHTML = game.categories
+        .map(cat => `<span class="px-3 py-1 rounded-full bg-arena text-petroleo text-xs font-bold uppercase tracking-wider">${cat}</span>`)
+        .join('');
+      document.getElementById('modal-title').textContent = game.title;
+      document.getElementById('modal-subtitle').textContent = game.subtitle;
+      document.getElementById('modal-players').textContent = game.players;
+      document.getElementById('modal-age').textContent = game.age;
+      document.getElementById('modal-duration').textContent = game.duration;
+      document.getElementById('modal-desc').textContent = game.description;
+
+      document.getElementById('modal-components').innerHTML = game.components
+        .map(item => `<li class="flex items-start gap-2"><span class="text-dorado font-bold">•</span><span>${item}</span></li>`)
+        .join('');
+
+      document.getElementById('modal-add-btn').onclick = () => {
+        addToCart(game.id);
+        closeGameModal();
+      };
+
+      const modal = document.getElementById('game-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeGameModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      const modal = document.getElementById('game-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    // MODAL DE EXPERIENCIAS LÚDICAS
+    function openExperienceModal(key) {
+      const exp = EXPERIENCES[key];
+      if (!exp) return;
+
+      document.getElementById('exp-modal-tag').textContent = exp.tag;
+      document.getElementById('exp-modal-title').textContent = exp.title;
+      document.getElementById('exp-modal-lead').textContent = exp.lead;
+
+      document.getElementById('exp-modal-body').innerHTML = exp.paragraphs
+        .map(p => `<p>${p}</p>`)
+        .join('');
+
+      document.getElementById('exp-modal-highlights').innerHTML = exp.highlights
+        .map(h => `<li class="flex items-start gap-2"><span class="text-dorado font-bold">✓</span><span>${h}</span></li>`)
+        .join('');
+
+      const modal = document.getElementById('experience-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeExperienceModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      const modal = document.getElementById('experience-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    // GESTIÓN DE "MI MESA" (SELECCIÓN SIN PRECIOS)
+    function saveCart() {
+      localStorage.setItem('ludaria_selection', JSON.stringify(cart));
+      updateCartUI();
+    }
+
+    function addToCart(gameId) {
+      const existing = cart.find(item => item.id === gameId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: gameId, qty: 1 });
+      }
+      saveCart();
+      const game = GAMES.find(g => g.id === gameId);
+      showToast(`"${game.title}" sumado a Mi Mesa`);
+    }
+
+    function updateQty(gameId, delta) {
+      const item = cart.find(i => i.id === gameId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.id !== gameId);
+      }
+      saveCart();
+    }
+
+    function updateCartUI() {
+      const badge = document.getElementById('cart-badge');
+      const itemsContainer = document.getElementById('cart-items');
+      const totalCountEl = document.getElementById('cart-total-count');
+      const footer = document.getElementById('cart-footer');
+
+      const totalUnits = cart.reduce((acc, item) => acc + item.qty, 0);
+      badge.textContent = totalUnits;
+      totalCountEl.textContent = `${totalUnits} ${totalUnits === 1 ? 'juego' : 'juegos'}`;
+
+      if (cart.length === 0) {
+        footer.classList.add('hidden');
+        itemsContainer.innerHTML = `
+          <div class="text-center py-16">
+            <p class="font-serif text-lg font-bold text-petroleo mb-1">Tu mesa está vacía</p>
+            <p class="text-xs text-petroleo/60 mb-5">Explorá el catálogo y sumá los juegos que te interesen.</p>
+            <button onclick="toggleCart(false)" class="px-5 py-2.5 rounded-full bg-petroleo text-crema text-xs font-semibold cursor-pointer">
+              Explorar catálogo
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      footer.classList.remove('hidden');
+      itemsContainer.innerHTML = cart.map(item => {
+        const game = GAMES.find(g => g.id === item.id);
+        if (!game) return '';
+        return `
+          <div class="flex items-center gap-3.5 bg-white p-3 rounded-2xl border border-petroleo/10 shadow-xs">
+            <img src="${game.image}" alt="${game.title}" class="w-14 h-16 object-cover rounded-xl bg-petroleo shrink-0" />
+            <div class="flex-1 min-w-0">
+              <h4 class="font-serif font-bold text-sm text-petroleo truncate">${game.title}</h4>
+              <span class="text-xs text-petroleo/60 block">${game.categories.join(' / ')} • ${game.players} jug.</span>
+              <div class="flex items-center gap-2 mt-2">
+                <button onclick="updateQty('${game.id}', -1)" class="w-6 h-6 rounded-lg bg-crema hover:bg-arena text-petroleo font-bold text-xs flex items-center justify-center cursor-pointer">-</button>
+                <span class="text-xs font-bold text-petroleo w-5 text-center">${item.qty}</span>
+                <button onclick="updateQty('${game.id}', 1)" class="w-6 h-6 rounded-lg bg-crema hover:bg-arena text-petroleo font-bold text-xs flex items-center justify-center cursor-pointer">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleCart(open) {
+      const drawer = document.getElementById('cart-drawer');
+      if (open) {
+        drawer.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      } else {
+        drawer.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    }
+
+    function sendWhatsAppInquiry() {
+      if (cart.length === 0) return;
+      const lines = cart.map(item => {
+        const game = GAMES.find(g => g.id === item.id);
+        return `• ${game.title} (x${item.qty})`;
+      }).join('%0A');
+
+      const message = `¡Hola Ludaria Juegos! Me gustaría consultar por disponibilidad y lanzamiento de estos títulos:%0A%0A${lines}`;
+      window.open(`https://wa.me/59899000000?text=${message}`, '_blank');
+    }
+
+    // UTILIDADES UI
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2600);
+    }
+
+    // Cerrar modales con Escape
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeGameModal();
+        closeExperienceModal();
+        toggleCart(false);
+      }
+    });
+
+    // ARRANQUE
+    initHeroMarquee();
+    initHeroBanner();
+    renderGames(GAMES);
+    updateCartUI();
+  </script>
+</body>
+</html>
