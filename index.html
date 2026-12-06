@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ludaria Juegos — Experiencias Lúdicas de Autor | Montevideo</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -37,7 +38,6 @@
       background-size: 24px 24px;
     }
 
-    /* Cinta panorámica donde CADA imagen ocupa 100vw (todo el ancho de la pantalla) */
     @keyframes fullWidthScroll {
       0% { transform: translate3d(0, 0, 0); }
       100% { transform: translate3d(-50%, 0, 0); }
@@ -65,7 +65,6 @@
       transform: scale(1.03);
     }
 
-    /* Banner Panorámico Full Width (Sección Juegos) */
     .hero-slide {
       position: absolute;
       inset: 0;
@@ -79,7 +78,6 @@
       z-index: 10;
     }
 
-    /* Barra de progreso del slide */
     @keyframes slideProgress {
       from { width: 0%; }
       to { width: 100%; }
@@ -88,7 +86,6 @@
       animation: slideProgress 4.5s linear forwards;
     }
 
-    /* Ocultar scrollbar en fila de categorías */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -97,13 +94,29 @@
       scrollbar-width: none;
     }
 
-    /* Animación modales */
     .modal-enter {
       animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     @keyframes modalFadeIn {
       from { opacity: 0; transform: scale(0.96) translateY(8px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Flipbook 3D */
+    .flipbook-stage {
+      perspective: 1800px;
+    }
+    .flipbook-sheet {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    .flipbook-sheet.flip-next {
+      transform: rotateY(-18deg) translateX(-16px);
+      opacity: 0.35;
+    }
+    .flipbook-sheet.flip-prev {
+      transform: rotateY(18deg) translateX(16px);
+      opacity: 0.35;
     }
   </style>
 </head>
@@ -112,7 +125,6 @@
   <!-- HEADER FIJO CON LOGO OFICIAL -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-petroleo/10 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-      <!-- Logo -->
       <a href="#inicio" class="flex items-center gap-3 group">
         <img 
           src="img/logo_ludaria.jpg" 
@@ -125,7 +137,6 @@
         </div>
       </a>
 
-      <!-- Navegación Desktop -->
       <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-petroleo/80">
         <a href="#inicio" class="hover:text-dorado transition-colors">Inicio</a>
         <a href="#juegos" class="hover:text-dorado transition-colors">Juegos</a>
@@ -134,7 +145,6 @@
         <a href="#contacto" class="hover:text-dorado transition-colors">Contacto</a>
       </nav>
 
-      <!-- Acciones derecha -->
       <div class="flex items-center gap-3">
         <button 
           onclick="toggleCart(true)" 
@@ -148,7 +158,6 @@
           <span id="cart-badge" class="bg-dorado text-petroleo text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
         </button>
 
-        <!-- Menú móvil -->
         <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-petroleo hover:bg-arena" aria-label="Menú">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
@@ -157,7 +166,6 @@
       </div>
     </div>
 
-    <!-- Menú Desplegable Móvil -->
     <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-petroleo/10 px-4 py-4 space-y-3">
       <a href="#inicio" onclick="toggleMobileMenu()" class="block text-sm font-semibold text-petroleo py-1">Inicio</a>
       <a href="#juegos" onclick="toggleMobileMenu()" class="block text-sm font-semibold text-petroleo py-1">Juegos</a>
@@ -167,19 +175,15 @@
     </div>
   </header>
 
-  <!-- INICIO: CADA IMAGEN OCUPA EL 100% DEL ANCHO DE PANTALLA (100vw) CON SCROLL HORIZONTAL -->
+  <!-- INICIO -->
   <section id="inicio" class="relative w-full h-[84vh] min-h-[580px] max-h-[820px] bg-petroleo text-crema overflow-hidden flex items-center border-b border-dorado/30">
-    
-    <!-- Pista horizontal donde cada imagen ocupa 100vw de ancho -->
     <div class="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
       <div id="hero-marquee-track" class="fullwidth-marquee-track"></div>
     </div>
 
-    <!-- Degradado focalizado para que las imágenes brillen en todo el ancho sin perder lectura -->
     <div class="absolute inset-0 bg-gradient-to-r from-petroleo/95 via-petroleo/65 to-petroleo/20 pointer-events-none"></div>
     <div class="absolute inset-0 bg-gradient-to-t from-petroleo/85 via-transparent to-petroleo/50 pointer-events-none"></div>
 
-    <!-- Contenido editorial superpuesto -->
     <div class="relative z-20 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16">
       <div class="max-w-2xl">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-petroleo/85 border border-dorado/50 text-dorado text-xs font-bold uppercase tracking-widest mb-6 backdrop-blur-md shadow-lg">
@@ -195,7 +199,6 @@
           En <strong class="text-crema font-semibold">Ludaria Juegos</strong> creamos experiencias lúdicas originales diseñadas para conectar personas: desde aventuras familiares y deducción social hasta desafíos tácticos y colaborativos.
         </p>
 
-        <!-- Llamados a la acción -->
         <div class="mt-8 flex flex-wrap items-center gap-4">
           <a href="#juegos"
              class="bg-dorado hover:bg-dorado/90 text-petroleo font-bold text-sm sm:text-base px-7 py-3.5 rounded-full transition-all shadow-xl inline-flex items-center gap-2">
@@ -208,7 +211,6 @@
           </a>
         </div>
 
-        <!-- Métricas de estudio -->
         <div class="mt-10 pt-7 border-t border-white/20 grid grid-cols-3 gap-4 max-w-md">
           <div>
             <span class="font-serif text-2xl sm:text-3xl font-bold text-dorado block drop-shadow-xs">12</span>
@@ -227,7 +229,7 @@
     </div>
   </section>
 
-  <!-- SECCIÓN JUEGOS: BANNER PANORÁMICO FULL-WIDTH (100vw) CON CAMBIO AUTOMÁTICO -->
+  <!-- SECCIÓN JUEGOS: BANNER PANORÁMICO CON BOTÓN "VER REGLAMENTO" -->
   <section id="juegos" class="pt-14 sm:pt-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
       <div>
@@ -235,17 +237,15 @@
         <h2 class="font-serif text-3xl sm:text-4xl font-bold text-petroleo mt-1">Nuestros Juegos</h2>
       </div>
       <p class="text-xs sm:text-sm text-petroleo/65">
-        Recorrido automático por cada título de nuestra colección
+        Recorrido automático por cada título y acceso directo a su reglamento PDF
       </p>
     </div>
 
-    <div class="relative w-full h-[520px] sm:h-[580px] lg:h-[620px] bg-petroleo overflow-hidden select-none shadow-inner"
+    <div class="relative w-full h-[540px] sm:h-[600px] lg:h-[630px] bg-petroleo overflow-hidden select-none shadow-inner"
          onmouseenter="pauseSlider()" onmouseleave="resumeSlider()">
       
-      <!-- Contenedor de slides inyectados por JS -->
       <div id="hero-slides-container" class="relative w-full h-full"></div>
 
-      <!-- Flechas de navegación -->
       <button onclick="prevSlide()" aria-label="Juego anterior"
               class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-petroleo/70 hover:bg-dorado text-white hover:text-petroleo border border-white/15 backdrop-blur-sm flex items-center justify-center transition-all cursor-pointer">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -259,10 +259,8 @@
         </svg>
       </button>
 
-      <!-- Indicadores inferiores (puntos) -->
       <div id="hero-dots" class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-petroleo/60 backdrop-blur-sm border border-white/10"></div>
 
-      <!-- Barra de progreso de transición automática -->
       <div class="absolute bottom-0 left-0 right-0 h-1 bg-white/10 z-20">
         <div id="hero-progress" class="h-full bg-dorado"></div>
       </div>
@@ -271,7 +269,6 @@
 
   <!-- SECCIÓN CATÁLOGO DE JUEGOS -->
   <section id="catalogo" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-    <!-- Encabezado de sección -->
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
       <div>
         <span class="text-xs font-bold uppercase tracking-widest text-dorado">Desarrollo y Diseño Exclusivo</span>
@@ -282,10 +279,8 @@
       </p>
     </div>
 
-    <!-- BARRA DE BÚSQUEDA Y CATEGORÍAS EN UNA SOLA LÍNEA -->
     <div class="bg-white/80 backdrop-blur-sm border border-petroleo/10 rounded-2xl p-3 sm:p-4 mb-10 shadow-sm">
       <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
-        <!-- Buscador -->
         <div class="relative w-full lg:w-72 shrink-0">
           <svg class="w-4 h-4 text-petroleo/40 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
@@ -299,7 +294,6 @@
           />
         </div>
 
-        <!-- Botones de Categoría en una sola línea -->
         <div id="category-buttons" class="flex items-center gap-2 flex-nowrap overflow-x-auto no-scrollbar py-0.5">
           <button onclick="setCategory('Todos')" data-cat="Todos" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-petroleo text-crema shadow-sm cursor-pointer">
             Todos (12)
@@ -320,10 +314,8 @@
       </div>
     </div>
 
-    <!-- Grilla de Juegos -->
     <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-7"></div>
 
-    <!-- Estado vacío si no hay resultados -->
     <div id="empty-state" class="hidden text-center py-16 bg-white/60 rounded-3xl border border-petroleo/10">
       <p class="font-serif text-xl text-petroleo mb-2">No encontramos juegos con ese criterio</p>
       <p class="text-sm text-petroleo/60 mb-4">Probá limpiar el buscador o seleccionar otra categoría.</p>
@@ -333,7 +325,7 @@
     </div>
   </section>
 
-  <!-- SECCIÓN EXPERIENCIAS LÚDICAS (TARJETAS CLICKEABLES CON MODAL) -->
+  <!-- SECCIÓN EXPERIENCIAS LÚDICAS -->
   <section id="experiencias" class="bg-arena/70 border-y border-petroleo/10 py-16 sm:py-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-2xl mx-auto mb-12">
@@ -345,7 +337,6 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-        <!-- Tarjeta 1 -->
         <article onclick="openExperienceModal('identidad')"
                  class="group bg-white rounded-3xl p-7 border border-petroleo/10 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between">
           <div>
@@ -365,7 +356,6 @@
           </div>
         </article>
 
-        <!-- Tarjeta 2 -->
         <article onclick="openExperienceModal('materiales')"
                  class="group bg-white rounded-3xl p-7 border border-petroleo/10 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between">
           <div>
@@ -385,7 +375,6 @@
           </div>
         </article>
 
-        <!-- Tarjeta 3 -->
         <article onclick="openExperienceModal('mesa')"
                  class="group bg-white rounded-3xl p-7 border border-petroleo/10 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between">
           <div>
@@ -449,16 +438,14 @@
     </div>
   </footer>
 
-  <!-- MODAL FICHA TÉCNICA DE JUEGO (USA LA MISMA IMAGEN DEL CATÁLOGO) -->
+  <!-- MODAL FICHA TÉCNICA DE JUEGO -->
   <div id="game-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-petroleo/75 backdrop-blur-sm" onclick="closeGameModal(event)">
     <div class="modal-enter bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-petroleo/10" onclick="event.stopPropagation()">
       <div class="grid grid-cols-1 md:grid-cols-2">
-        <!-- Imagen vertical del catálogo -->
         <div class="bg-petroleo flex items-center justify-center p-4 sm:p-6">
           <img id="modal-img" src="" alt="" class="w-full max-h-[480px] object-contain rounded-2xl shadow-lg" />
         </div>
 
-        <!-- Información técnica -->
         <div class="p-6 sm:p-8 flex flex-col justify-between">
           <div>
             <div class="flex items-start justify-between gap-4 mb-3">
@@ -473,7 +460,6 @@
             <h3 id="modal-title" class="font-serif text-2xl sm:text-3xl font-bold text-petroleo"></h3>
             <p id="modal-subtitle" class="text-sm font-semibold text-dorado mt-1"></p>
 
-            <!-- Datos clave -->
             <div class="grid grid-cols-3 gap-2.5 my-5 p-3.5 rounded-2xl bg-crema border border-petroleo/10 text-center">
               <div>
                 <span class="block text-[11px] uppercase tracking-wider text-petroleo/55 font-semibold">Jugadores</span>
@@ -498,17 +484,85 @@
           </div>
 
           <div class="mt-7 pt-5 border-t border-petroleo/10 flex flex-col sm:flex-row gap-3">
+            <button id="modal-rulebook-btn" class="bg-dorado hover:bg-dorado/90 text-petroleo font-bold py-3 px-4 rounded-xl text-sm transition-colors cursor-pointer">
+              Ver reglamento
+            </button>
             <button id="modal-add-btn" class="flex-1 bg-petroleo hover:bg-petroleoClaro text-crema font-semibold py-3 px-5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
               <svg class="w-4 h-4 text-dorado" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
               </svg>
               Sumar a Mi Mesa
             </button>
-            <button onclick="closeGameModal()" class="px-5 py-3 rounded-xl border border-petroleo/15 text-sm font-semibold text-petroleo hover:bg-arena transition-colors cursor-pointer">
-              Seguir explorando
-            </button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL VISOR PDF CON EFECTO FLIPBOOK -->
+  <div id="flipbook-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-petroleo/85 backdrop-blur-md" onclick="closeFlipbookModal(event)">
+    <div class="modal-enter bg-petroleo text-crema rounded-3xl max-w-5xl w-full h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-dorado/30" onclick="event.stopPropagation()">
+      
+      <!-- Encabezado del Visor -->
+      <div class="px-5 sm:px-7 py-4 bg-petroleoClaro/70 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-dorado block">Reglamento Oficial • Flipbook PDF</span>
+          <h3 id="flipbook-title" class="font-serif text-lg sm:text-2xl font-bold text-crema truncate"></h3>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <a id="flipbook-download-link" href="#" download
+             class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-crema border border-white/15 transition-colors">
+            <span>Descargar PDF</span>
+            <span>↗</span>
+          </a>
+          <button onclick="closeFlipbookModal()" class="p-2 rounded-xl bg-white/10 hover:bg-terracota text-crema transition-colors cursor-pointer" aria-label="Cerrar visor">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Escenario del Flipbook -->
+      <div class="flipbook-stage flex-1 relative bg-[#0b1922] flex items-center justify-center p-4 sm:p-8 overflow-auto">
+        
+        <!-- Estado Cargando -->
+        <div id="flipbook-loading" class="text-center space-y-3">
+          <div class="w-10 h-10 border-4 border-dorado/30 border-t-dorado rounded-full animate-spin mx-auto"></div>
+          <p class="text-sm text-crema/80 font-medium">Cargando páginas del reglamento...</p>
+        </div>
+
+        <!-- Estado Sin PDF o Error -->
+        <div id="flipbook-fallback" class="hidden max-w-md text-center bg-petroleoClaro/60 border border-white/15 rounded-2xl p-6 space-y-4">
+          <p id="flipbook-fallback-title" class="font-serif text-xl font-bold text-dorado"></p>
+          <p id="flipbook-fallback-msg" class="text-sm text-crema/80 leading-relaxed"></p>
+          <div id="flipbook-fallback-actions" class="flex flex-wrap items-center justify-center gap-3 pt-1"></div>
+        </div>
+
+        <!-- Hoja Renderizada -->
+        <div id="flipbook-sheet" class="flipbook-sheet hidden relative bg-white rounded-xl shadow-[0_25px_70px_rgba(0,0,0,0.65)] border border-dorado/20 overflow-hidden max-w-full max-h-full">
+          <canvas id="flipbook-canvas" class="block max-w-full max-h-[calc(90vh-195px)] w-auto h-auto object-contain"></canvas>
+        </div>
+      </div>
+
+      <!-- Barra Inferior de Controles Flipbook -->
+      <div class="px-5 sm:px-7 py-3.5 bg-petroleoClaro/70 border-t border-white/10 flex items-center justify-between gap-3">
+        <button id="flipbook-prev-btn" onclick="flipbookPrevPage()"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-dorado text-crema hover:text-petroleo text-xs sm:text-sm font-bold transition-all disabled:opacity-35 disabled:pointer-events-none cursor-pointer">
+          <span>←</span>
+          <span>Página anterior</span>
+        </button>
+
+        <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-semibold text-crema/90">
+          <span id="flipbook-page-indicator">Página 0 de 0</span>
+        </div>
+
+        <button id="flipbook-next-btn" onclick="flipbookNextPage()"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-dorado hover:bg-dorado/90 text-petroleo text-xs sm:text-sm font-bold transition-all disabled:opacity-35 disabled:pointer-events-none cursor-pointer">
+          <span>Siguiente página</span>
+          <span>→</span>
+        </button>
       </div>
     </div>
   </div>
@@ -529,7 +583,6 @@
       </div>
 
       <p id="exp-modal-lead" class="text-base font-medium text-petroleo/90 leading-relaxed mb-5 pb-5 border-b border-petroleo/10"></p>
-
       <div id="exp-modal-body" class="space-y-4 text-sm text-petroleo/80 leading-relaxed"></div>
 
       <div class="mt-6 p-4 rounded-2xl bg-crema border border-petroleo/10">
@@ -548,11 +601,10 @@
     </div>
   </div>
 
-  <!-- DRAWER LATERAL "MI MESA" (LISTA DE INTERÉS / CONSULTA SIN PRECIOS) -->
+  <!-- DRAWER LATERAL "MI MESA" -->
   <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
     <div class="absolute inset-0 bg-petroleo/60 backdrop-blur-xs" onclick="toggleCart(false)"></div>
     <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-crema shadow-2xl flex flex-col border-l border-petroleo/10">
-      <!-- Header Drawer -->
       <div class="p-6 bg-white border-b border-petroleo/10 flex items-center justify-between">
         <div>
           <h3 class="font-serif text-xl font-bold text-petroleo">Mi Mesa Ludaria</h3>
@@ -565,10 +617,8 @@
         </button>
       </div>
 
-      <!-- Lista de items -->
       <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
 
-      <!-- Footer Drawer -->
       <div id="cart-footer" class="p-6 bg-white border-t border-petroleo/10 space-y-4">
         <div class="flex items-center justify-between text-sm">
           <span class="text-petroleo/70 font-medium">Juegos seleccionados:</span>
@@ -590,7 +640,11 @@
   </div>
 
   <script>
-    // CATÁLOGO COMPLETO DE 12 JUEGOS
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     const GAMES = [
       {
         id: 'aegis-7',
@@ -602,6 +656,7 @@
         duration: '60 - 120 min',
         image: 'img/AEGIS-7.jpg',
         bannerImage: 'img/banner_AEGIS-7.jpg',
+        rulebookPdf: 'pdf/reglamento aegis 7.pdf',
         description: 'La estación orbital AEGIS-7 sufre fallas críticas en el núcleo. Cada tripulante cuenta con habilidades únicas para trabajar en equipo, contener brechas, gestionar energía y sobrevivir antes del colapso.',
         components: [
           'Tablero táctico de cartón de sectores de la estación',
@@ -620,6 +675,7 @@
         duration: '60 - 120 min',
         image: 'img/ailados.jpg',
         bannerImage: 'img/banner_ailados.jpg',
+        rulebookPdf: 'pdf/reglamento aislados.pdf',
         description: 'Un juego colaborativo de supervivencia donde deberán administrar comida, agua y refugio mientras toman decisiones difíciles en un entorno hostil.',
         components: [
           'Tablero de cartón de zonas de exploración y refugio',
@@ -638,6 +694,7 @@
         duration: '20 - 30 min',
         image: 'img/bosque encantado.jpg',
         bannerImage: 'img/banner_bosque encantado.jpg',
+        rulebookPdf: null,
         description: 'Una aventura mágica pensada para los más pequeños. Recorré los senderos del bosque recordando dónde se esconden las pociones, gemas y flores encantadas.',
         components: [
           'Tablero ilustrado de cartón del sendero del bosque',
@@ -656,6 +713,7 @@
         duration: '30 - 45 min',
         image: 'img/El Letrazo_ Noche de Juegos.jpg',
         bannerImage: 'img/banner_El Letrazo_ Noche de Juegos.jpg',
+        rulebookPdf: 'pdf/reglamento el letrazo.pdf',
         description: 'Combiná frases disparatadas y respondé a toda velocidad usando la letra exacta del tablero antes de que cambien las tarjetas.',
         components: [
           'Tablero circular de cartón con abecedario completo',
@@ -674,6 +732,7 @@
         duration: '60 - 90 min',
         image: 'img/El Sindicato.jpg',
         bannerImage: 'img/banner_El Sindicato.jpg',
+        rulebookPdf: 'pdf/reglamento el sindicato.pdf',
         description: 'Movete por las sombras de la ciudad nocturna cumpliendo contratos de alto riesgo, evitando el calor policial y superando a tus rivales.',
         components: [
           'Tablero panorámico de cartón de ciudad nocturna',
@@ -692,6 +751,7 @@
         duration: '30 - 45 min',
         image: 'img/escape de la mansion embrujada.jpg',
         bannerImage: 'img/banner_escape de la mansion embrujada.jpg',
+        rulebookPdf: null,
         description: 'Explorá las habitaciones de una antigua mansión, resolvé acertijos de fortuna y habilidad y encontrá la llave maestra para escapar a tiempo.',
         components: [
           'Tablero desplegable de cartón de 3 pisos de la mansión',
@@ -710,6 +770,7 @@
         duration: '30 - 60 min',
         image: 'img/Exploradores en carretera_ la pirámide en la selva (1).jpg',
         bannerImage: 'img/banner_Exploradores en carretera_ la pirámide en la selva (1).jpg',
+        rulebookPdf: 'pdf/reglamento exploradores.pdf',
         description: 'Competí por escalar la pirámide ancestral esquivando trampas ocultas, bloques de piedra y aprovechando la habilidad única de tu explorador.',
         components: [
           'Tablero piramidal de cartón de ascenso por niveles',
@@ -728,6 +789,7 @@
         duration: '60 min',
         image: 'img/Giro Astral_ El juego del horóscopo.jpg',
         bannerImage: 'img/banner_Giro Astral_ El juego del horóscopo.jpg',
+        rulebookPdf: 'pdf/reglamento giro astral.pdf',
         description: 'Un juego zodiacal de 12 turnos donde el Sol y la Luna giran sobre la rueda astral alterando los planos de Afectos, Economía y Salud.',
         components: [
           'Tablero zodiacal de cartón con anillos móviles del Sol y la Luna',
@@ -746,6 +808,7 @@
         duration: '60 - 90 min',
         image: 'img/Juego de mesa en estadio iluminado.jpg',
         bannerImage: 'img/banner_Juego de mesa en estadio iluminado.jpg',
+        rulebookPdf: 'pdf/reglamento gerente deportivo.pdf',
         description: 'Dirigí tu propio club de fútbol: armá el plantel, equilibrá defensa y ataque, negociá patrocinadores y ganate el apoyo de la hinchada.',
         components: [
           'Tablero central de cartón de estadio y calendario de liga',
@@ -764,6 +827,7 @@
         duration: '60 - 120 min',
         image: 'img/Sala de Emergencias_ Juego Colaborativo.jpg',
         bannerImage: 'img/Sala de Emergencias_ Juego Colaborativo banner.jpg',
+        rulebookPdf: 'pdf/reglamento sala de emergencias.pdf',
         description: 'Coordiná un equipo médico de guardia frente a una ola de urgencias. Cada especialidad es clave para estabilizar pacientes y salvar vidas bajo reloj.',
         components: [
           'Tablero de cartón de hospital con salas de guardia y UCI',
@@ -782,6 +846,7 @@
         duration: '+60 min',
         image: 'img/mafia.jpg',
         bannerImage: 'img/banner_mafia.jpg',
+        rulebookPdf: null,
         description: 'En la noche el crimen despierta y durante el día nadie está a salvo. Debatí, negociá fianzas y descubrí quién miente antes de que caiga la ciudad.',
         components: [
           'Tablero de cartón de Morgue, Cárcel y Banco',
@@ -800,6 +865,7 @@
         duration: '30 - 45 min',
         image: 'img/Ludo Vikingo en el fiordo nevado.jpg',
         bannerImage: 'img/banner_Ludo Vikingo en el fiordo nevado.jpg',
+        rulebookPdf: null,
         description: 'El clásico recorrido renovado con drakkars vikingos, runas del destino, duelos de honor y tormentas en los fiordos del norte.',
         components: [
           'Tablero rúnico de cartón ilustrado',
@@ -810,7 +876,6 @@
       }
     ];
 
-    // CONTENIDO DE LOS MODALES DE EXPERIENCIAS LÚDICAS
     const EXPERIENCES = {
       identidad: {
         tag: 'Pilar I — Diseño de Autor',
@@ -856,18 +921,22 @@
       }
     };
 
-    // ESTADO DE LA APLICACIÓN
     let currentSlide = 0;
     let slideInterval = null;
     let isPaused = false;
     let selectedCategory = 'Todos';
     let cart = JSON.parse(localStorage.getItem('ludaria_selection') || '[]');
 
+    // Estado Flipbook
+    let flipbookPdfDoc = null;
+    let flipbookCurrentPage = 1;
+    let flipbookTotalPages = 0;
+    let isFlipping = false;
+
     function getBannerAsset(game) {
       return game.bannerImage || game.image;
     }
 
-    // INICIALIZACIÓN DEL INICIO FULL-WIDTH (100vw POR IMAGEN)
     function initHeroMarquee() {
       const track = document.getElementById('hero-marquee-track');
       if (!track) return;
@@ -879,7 +948,6 @@
       `).join('');
     }
 
-    // INICIALIZACIÓN DEL BANNER PANORÁMICO (SECCIÓN JUEGOS)
     function initHeroBanner() {
       const container = document.getElementById('hero-slides-container');
       const dotsContainer = document.getElementById('hero-dots');
@@ -888,14 +956,11 @@
         const visualSrc = getBannerAsset(game);
         return `
         <div class="hero-slide ${index === 0 ? 'active' : ''}" data-index="${index}">
-          <!-- Fondo panorámico a ancho completo -->
           <div class="absolute inset-0 bg-cover bg-center scale-105 opacity-45 transition-transform duration-1000"
                style="background-image: url('${visualSrc}')"></div>
           <div class="absolute inset-0 bg-gradient-to-r from-petroleo via-petroleo/88 to-petroleo/55"></div>
 
-          <!-- Contenido centrado -->
           <div class="relative z-10 max-w-7xl mx-auto h-full px-6 sm:px-12 lg:px-16 flex flex-col md:flex-row items-center justify-center md:justify-between gap-6 sm:gap-10 py-10">
-            <!-- Texto izquierda -->
             <div class="max-w-xl text-center md:text-left order-2 md:order-1">
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-dorado/20 border border-dorado/40 text-dorado text-xs font-bold uppercase tracking-wider mb-3">
                 <span>${game.categories.join(' • ')}</span>
@@ -913,18 +978,20 @@
               </p>
 
               <div class="mt-6 flex flex-wrap items-center justify-center md:justify-start gap-3">
-                <button onclick="openGameModal('${game.id}')"
-                        class="bg-dorado hover:bg-dorado/90 text-petroleo font-bold text-sm px-6 py-3 rounded-full transition-all shadow-lg cursor-pointer">
-                  Ver ficha técnica
+                <button onclick="openRulebookModal('${game.id}')"
+                        class="bg-dorado hover:bg-dorado/90 text-petroleo font-bold text-sm px-6 py-3 rounded-full transition-all shadow-lg inline-flex items-center gap-2 cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                  </svg>
+                  <span>Ver reglamento</span>
                 </button>
-                <button onclick="addToCart('${game.id}')"
+                <button onclick="openGameModal('${game.id}')"
                         class="bg-white/10 hover:bg-white/20 text-crema border border-white/20 font-semibold text-sm px-5 py-3 rounded-full transition-all cursor-pointer">
-                  + Sumar a Mi Mesa
+                  Ver ficha técnica
                 </button>
               </div>
             </div>
 
-            <!-- Imagen destacada derecha -->
             <div class="order-1 md:order-2 shrink-0">
               <div onclick="openGameModal('${game.id}')" class="cursor-pointer group relative">
                 <img src="${visualSrc}" alt="${game.title}"
@@ -1011,7 +1078,6 @@
       startSlider();
     }
 
-    // RENDERIZADO DE GALERÍA / CATÁLOGO (SIN PRECIOS)
     function renderGames(list) {
       const grid = document.getElementById('games-grid');
       const empty = document.getElementById('empty-state');
@@ -1025,7 +1091,6 @@
       empty.classList.add('hidden');
       grid.innerHTML = list.map(game => `
         <article class="group bg-white rounded-3xl overflow-hidden border border-petroleo/10 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col">
-          <!-- Imagen -->
           <div onclick="openGameModal('${game.id}')" class="relative bg-petroleo aspect-[4/5] overflow-hidden cursor-pointer">
             <img src="${game.image}" alt="${game.title}" loading="lazy"
                  class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
@@ -1038,7 +1103,6 @@
             </div>
           </div>
 
-          <!-- Cuerpo -->
           <div class="p-5 flex-1 flex flex-col justify-between">
             <div>
               <h3 onclick="openGameModal('${game.id}')" class="font-serif text-xl font-bold text-petroleo group-hover:text-dorado transition-colors cursor-pointer">
@@ -1046,7 +1110,6 @@
               </h3>
               <p class="text-xs font-medium text-petroleo/60 mt-0.5">${game.subtitle}</p>
 
-              <!-- Badges técnicos -->
               <div class="flex flex-wrap items-center gap-2 mt-3.5 text-xs text-petroleo/75 font-medium">
                 <span class="px-2.5 py-1 rounded-lg bg-crema border border-petroleo/10">${game.players} jug.</span>
                 <span class="px-2.5 py-1 rounded-lg bg-crema border border-petroleo/10">${game.age}</span>
@@ -1054,19 +1117,25 @@
               </div>
             </div>
 
-            <!-- Botones de acción -->
-            <div class="mt-5 pt-4 border-t border-petroleo/10 flex items-center gap-2">
-              <button onclick="openGameModal('${game.id}')"
-                      class="flex-1 py-2.5 px-3 rounded-xl border border-petroleo/15 text-xs font-bold text-petroleo hover:bg-arena transition-colors cursor-pointer">
-                Ficha técnica
-              </button>
-              <button onclick="addToCart('${game.id}')"
-                      class="py-2.5 px-3.5 rounded-xl bg-petroleo hover:bg-petroleoClaro text-crema text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
-                      title="Sumar a Mi Mesa">
-                <svg class="w-3.5 h-3.5 text-dorado" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                </svg>
-                <span>Sumar</span>
+            <div class="mt-5 pt-4 border-t border-petroleo/10 flex flex-col gap-2">
+              <div class="flex items-center gap-2">
+                <button onclick="openGameModal('${game.id}')"
+                        class="flex-1 py-2.5 px-3 rounded-xl border border-petroleo/15 text-xs font-bold text-petroleo hover:bg-arena transition-colors cursor-pointer">
+                  Ficha técnica
+                </button>
+                <button onclick="addToCart('${game.id}')"
+                        class="py-2.5 px-3.5 rounded-xl bg-petroleo hover:bg-petroleoClaro text-crema text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
+                        title="Sumar a Mi Mesa">
+                  <svg class="w-3.5 h-3.5 text-dorado" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                  </svg>
+                  <span>Sumar</span>
+                </button>
+              </div>
+              <button onclick="openRulebookModal('${game.id}')"
+                      class="w-full py-2 px-3 rounded-xl bg-arena hover:bg-dorado/25 text-petroleo text-xs font-bold border border-dorado/30 transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>Ver reglamento</span>
+                <span>→</span>
               </button>
             </div>
           </div>
@@ -1074,7 +1143,6 @@
       `).join('');
     }
 
-    // FILTROS POR CATEGORÍA Y BÚSQUEDA
     function setCategory(cat) {
       selectedCategory = cat;
       document.querySelectorAll('.cat-btn').forEach(btn => {
@@ -1104,7 +1172,7 @@
       setCategory('Todos');
     }
 
-    // MODAL DE FICHA TÉCNICA DE JUEGO (USA LA MISMA IMAGEN DEL CATÁLOGO)
+    // MODAL DE FICHA TÉCNICA
     function openGameModal(gameId) {
       const game = GAMES.find(g => g.id === gameId);
       if (!game) return;
@@ -1125,6 +1193,11 @@
         .map(item => `<li class="flex items-start gap-2"><span class="text-dorado font-bold">•</span><span>${item}</span></li>`)
         .join('');
 
+      document.getElementById('modal-rulebook-btn').onclick = () => {
+        closeGameModal();
+        openRulebookModal(game.id);
+      };
+
       document.getElementById('modal-add-btn').onclick = () => {
         addToCart(game.id);
         closeGameModal();
@@ -1142,6 +1215,143 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       document.body.style.overflow = '';
+    }
+
+    // MODAL FLIPBOOK PDF
+    async function openRulebookModal(gameId) {
+      const game = GAMES.find(g => g.id === gameId);
+      if (!game) return;
+
+      pauseSlider();
+      const modal = document.getElementById('flipbook-modal');
+      const titleEl = document.getElementById('flipbook-title');
+      const downloadLink = document.getElementById('flipbook-download-link');
+      const loadingEl = document.getElementById('flipbook-loading');
+      const fallbackEl = document.getElementById('flipbook-fallback');
+      const fallbackTitle = document.getElementById('flipbook-fallback-title');
+      const fallbackMsg = document.getElementById('flipbook-fallback-msg');
+      const fallbackActions = document.getElementById('flipbook-fallback-actions');
+      const sheetEl = document.getElementById('flipbook-sheet');
+
+      titleEl.textContent = `${game.title} — Reglamento`;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+
+      sheetEl.classList.add('hidden');
+      fallbackEl.classList.add('hidden');
+      updateFlipbookControls(0, 0);
+
+      if (!game.rulebookPdf) {
+        loadingEl.classList.add('hidden');
+        downloadLink.classList.add('hidden');
+        fallbackTitle.textContent = 'Reglamento PDF pendiente';
+        fallbackMsg.textContent = `Todavía no hay un archivo PDF asignado para "${game.title}". Podés agregarlo en la carpeta pdf/ y vincular su ruta en rulebookPdf.`;
+        fallbackActions.innerHTML = `
+          <button onclick="closeFlipbookModal()" class="px-5 py-2.5 rounded-xl bg-dorado text-petroleo font-bold text-xs cursor-pointer">
+            Volver al sitio
+          </button>
+        `;
+        fallbackEl.classList.remove('hidden');
+        return;
+      }
+
+      downloadLink.href = game.rulebookPdf;
+      downloadLink.classList.remove('hidden');
+      loadingEl.classList.remove('hidden');
+
+      try {
+        if (!window.pdfjsLib) throw new Error('PDF.js no disponible');
+        const encodedUrl = encodeURI(game.rulebookPdf);
+        const loadingTask = pdfjsLib.getDocument(encodedUrl);
+        flipbookPdfDoc = await loadingTask.promise;
+        flipbookTotalPages = flipbookPdfDoc.numPages;
+        flipbookCurrentPage = 1;
+
+        loadingEl.classList.add('hidden');
+        sheetEl.classList.remove('hidden');
+        await renderFlipbookPage(flipbookCurrentPage, null);
+      } catch (err) {
+        console.error(err);
+        loadingEl.classList.add('hidden');
+        fallbackTitle.textContent = 'No se pudo cargar el PDF en el flipbook';
+        fallbackMsg.textContent = `Verificá que exista "${game.rulebookPdf}" y que el sitio esté servido por un servidor local o hosting (en file:// algunos navegadores bloquean la lectura de PDFs).`;
+        fallbackActions.innerHTML = `
+          <a href="${encodeURI(game.rulebookPdf)}" target="_blank" rel="noopener"
+             class="px-5 py-2.5 rounded-xl bg-dorado text-petroleo font-bold text-xs">
+            Abrir PDF directo
+          </a>
+          <button onclick="closeFlipbookModal()" class="px-5 py-2.5 rounded-xl bg-white/10 text-crema font-semibold text-xs cursor-pointer">
+            Cerrar
+          </button>
+        `;
+        fallbackEl.classList.remove('hidden');
+      }
+    }
+
+    async function renderFlipbookPage(pageNum, direction) {
+      if (!flipbookPdfDoc || isFlipping) return;
+      isFlipping = true;
+
+      const sheetEl = document.getElementById('flipbook-sheet');
+      const canvas = document.getElementById('flipbook-canvas');
+      const ctx = canvas.getContext('2d');
+
+      if (direction === 'next') sheetEl.classList.add('flip-next');
+      if (direction === 'prev') sheetEl.classList.add('flip-prev');
+
+      await new Promise(r => setTimeout(r, direction ? 160 : 0));
+
+      const page = await flipbookPdfDoc.getPage(pageNum);
+      const scale = 1.5;
+      const viewport = page.getViewport({ scale });
+
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      updateFlipbookControls(pageNum, flipbookTotalPages);
+
+      sheetEl.classList.remove('flip-next', 'flip-prev');
+      setTimeout(() => {
+        isFlipping = false;
+      }, 220);
+    }
+
+    function updateFlipbookControls(current, total) {
+      const indicator = document.getElementById('flipbook-page-indicator');
+      const prevBtn = document.getElementById('flipbook-prev-btn');
+      const nextBtn = document.getElementById('flipbook-next-btn');
+
+      indicator.textContent = total > 0 ? `Página ${current} de ${total}` : 'Sin páginas';
+      prevBtn.disabled = total <= 0 || current <= 1;
+      nextBtn.disabled = total <= 0 || current >= total;
+    }
+
+    async function flipbookNextPage() {
+      if (flipbookCurrentPage < flipbookTotalPages && !isFlipping) {
+        flipbookCurrentPage += 1;
+        await renderFlipbookPage(flipbookCurrentPage, 'next');
+      }
+    }
+
+    async function flipbookPrevPage() {
+      if (flipbookCurrentPage > 1 && !isFlipping) {
+        flipbookCurrentPage -= 1;
+        await renderFlipbookPage(flipbookCurrentPage, 'prev');
+      }
+    }
+
+    function closeFlipbookModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      const modal = document.getElementById('flipbook-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      flipbookPdfDoc = null;
+      flipbookCurrentPage = 1;
+      flipbookTotalPages = 0;
+      resumeSlider();
     }
 
     // MODAL DE EXPERIENCIAS LÚDICAS
@@ -1175,7 +1385,6 @@
       document.body.style.overflow = '';
     }
 
-    // GESTIÓN DE "MI MESA" (SELECCIÓN SIN PRECIOS)
     function saveCart() {
       localStorage.setItem('ludaria_selection', JSON.stringify(cart));
       updateCartUI();
@@ -1267,10 +1476,9 @@
       }).join('%0A');
 
       const message = `¡Hola Ludaria Juegos! Me gustaría consultar por disponibilidad y lanzamiento de estos títulos:%0A%0A${lines}`;
-      window.open(`https://wa.me/59899034494?text=${message}`, '_blank');
+      window.open(`https://wa.me/59899000000?text=${message}`, '_blank');
     }
 
-    // UTILIDADES UI
     function toggleMobileMenu() {
       document.getElementById('mobile-menu').classList.toggle('hidden');
     }
@@ -1284,16 +1492,20 @@
       }, 2600);
     }
 
-    // Cerrar modales con Escape
     document.addEventListener('keydown', e => {
+      const flipbookOpen = !document.getElementById('flipbook-modal').classList.contains('hidden');
+      if (flipbookOpen) {
+        if (e.key === 'ArrowRight') flipbookNextPage();
+        if (e.key === 'ArrowLeft') flipbookPrevPage();
+      }
       if (e.key === 'Escape') {
+        closeFlipbookModal();
         closeGameModal();
         closeExperienceModal();
         toggleCart(false);
       }
     });
 
-    // ARRANQUE
     initHeroMarquee();
     initHeroBanner();
     renderGames(GAMES);
